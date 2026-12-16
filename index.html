@@ -14,7 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"شيتا CHEETAH","description":"شركة توصيل داخل المنصورة - توصيل سريع وآمن في جميع أنحاء المنصورة.","slogan":"السرعة مش مجرد اسم!","telephone":"+201093391294","areaServed":{"@type":"City","name":"المنصورة"},"address":{"@type":"PostalAddress","addressLocality":"المنصورة","addressCountry":"EG"}}
 </script>
@@ -218,9 +220,13 @@
           <label class="sr" for="f-from">من فين؟</label>
           <input id="f-from" name="from_addr" type="text" placeholder="مثال: مطعم ...، شارع الجيش" required>
           <div class="geo-line">
+            <button class="geo-btn" type="button" data-map="from">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
+              اختار من الخريطة
+            </button>
             <button class="geo-btn" type="button" data-geo="from">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-              حدد على الخريطة
+              موقعي الحالي
             </button>
             <span class="geo-status" data-status="from">اختياري</span>
             <input type="hidden" name="from_loc" data-loc="from" value="">
@@ -234,9 +240,13 @@
           <label class="sr" for="f-to">تروح فين؟</label>
           <input id="f-to" name="to_addr" type="text" placeholder="مثال: شارع الجمهورية، عمارة ٥" required>
           <div class="geo-line">
+            <button class="geo-btn" type="button" data-map="to">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
+              اختار من الخريطة
+            </button>
             <button class="geo-btn" type="button" data-geo="to">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-              حدد موقعي
+              موقعي الحالي
             </button>
             <span class="geo-status" data-status="to">اختياري</span>
             <input type="hidden" name="to_loc" data-loc="to" value="">
@@ -249,14 +259,13 @@
           <textarea id="f-details" name="details" placeholder="مثال: طلب رقم ...، الدفع كاش، ملاحظات" required></textarea>
           <span class="err">اكتب تفاصيل الطلب.</span>
         </div>
-        <div class="est" id="est" hidden>
+        <div class="est" id="est">
           <div class="est-row"><span>المسافة التقريبية</span><b id="estKm">—</b></div>
           <div class="est-row"><span>التكلفة التقديرية</span><b id="estPrice">—</b></div>
-          <p class="est-note">السعر ده تقديري بيتحسب بسعر الكيلو الحالي، والسعر النهائي بيتأكد على واتساب.</p>
+          <p class="est-note" id="estMsg">لسه محتاجين مكان الاستلام وموقع التسليم على الخريطة.</p>
           <input type="hidden" name="est_km" id="f-est-km" value="">
           <input type="hidden" name="est_price" id="f-est-price" value="">
         </div>
-        <p class="est-hint" id="estHint">اختار مكان من قايمة «بنوصّل من» وحدد موقع التسليم على الخريطة، وهتشوف المسافة والتكلفة التقديرية.</p>
         <button class="btn btn-y" type="submit">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.9-3.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>
           ابعت الطلب على واتساب
@@ -335,16 +344,30 @@
       btn.classList.toggle("done", state === "ok");
     }
     btn.addEventListener("click", function(){
-      if(!navigator.geolocation){ set("err","المتصفح مش بيدعم تحديد الموقع، اكتب العنوان."); return; }
+      if(!navigator.geolocation){ set("err","المتصفح مش بيدعم تحديد الموقع. استخدم «اختار من الخريطة»."); return; }
       btn.disabled = true; set("loading","بنجيب الموقع...");
       navigator.geolocation.getCurrentPosition(function(pos){
-        input.value = "https://maps.google.com/?q=" + pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
+        var lat = pos.coords.latitude, lng = pos.coords.longitude;
+        input.value = "https://maps.google.com/?q=" + lat.toFixed(6) + "," + lng.toFixed(6);
         btn.disabled = false; set("ok","تم تحديد الموقع ✓");
-        if(window.CHEETAH){ if(key === "to") window.CHEETAH.setDrop(pos.coords.latitude, pos.coords.longitude); else window.CHEETAH.setPickup(pos.coords.latitude, pos.coords.longitude); }
-      }, function(){
-        input.value = ""; btn.disabled = false; set("err","مقدرناش نحدد الموقع، اكتب العنوان.");
-        if(window.CHEETAH && key === "to") window.CHEETAH.setDrop(null, null);
-      }, {enableHighAccuracy:true, timeout:10000, maximumAge:0});
+        if(window.CHEETAH){
+          if(key === "to") window.CHEETAH.setDrop(lat, lng); else window.CHEETAH.setPickup(lat, lng);
+        }
+      }, function(err){
+        input.value = ""; btn.disabled = false;
+        var code = err && err.code;
+        if(code === 1) set("err","إذن الموقع مرفوض. استخدم «اختار من الخريطة» أو اكتب العنوان.");
+        else if(code === 3) set("err","الموقع خد وقت طويل. جرّب تاني أو استخدم «اختار من الخريطة».");
+        else set("err","مش قادرين نحدد موقعك دلوقتي. استخدم «اختار من الخريطة» أو اكتب العنوان.");
+        if(window.CHEETAH){
+          if(key === "to") window.CHEETAH.setDrop(null, null); else window.CHEETAH.setPickup(null, null);
+        }
+      }, {enableHighAccuracy:true, timeout:12000, maximumAge:0});
+    });
+  });
+  Array.prototype.forEach.call(form.querySelectorAll("[data-map]"), function(btn){
+    btn.addEventListener("click", function(){
+      if(window.CHEETAH) window.CHEETAH.openPicker(btn.dataset.map);
     });
   });
   form.addEventListener("submit", function(e){
@@ -385,10 +408,30 @@
   });
 })();
 </script>
+<div class="modal" id="mapModal" hidden>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+    <div class="modal-head">
+      <h3 id="mapTitle">حدد المكان على الخريطة</h3>
+      <button class="modal-x" type="button" id="mapClose" aria-label="إغلاق">✕</button>
+    </div>
+    <p class="modal-hint">حرّك الخريطة لحد ما الدبوس يبقى على المكان، وبعدين اضغط «تأكيد المكان».</p>
+    <div class="map-pick">
+      <div id="pickMap"></div>
+      <div class="pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#FFC220" stroke="#0B1017" stroke-width="1.2"><path d="M12 22s7-6.1 7-11.5A7 7 0 1 0 5 10.5C5 15.9 12 22 12 22Z"/><circle cx="12" cy="10" r="2.6" fill="#0B1017" stroke="none"/></svg></div>
+    </div>
+    <p class="map-addr" id="mapAddr">بنجهّز الخريطة...</p>
+    <div class="modal-acts">
+      <button class="btn btn-y" type="button" id="mapConfirm">تأكيد المكان</button>
+      <button class="btn btn-ghost" type="button" id="mapCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <script id="placesData" type="application/json">{"restaurants": {"label": "مطاعم", "maps": "مطاعم المنصورة", "items": [{"n": "ويليز", "a": "المنصورة", "lat": 31.0459431, "lng": 31.3647562}, {"n": "هولمز", "a": "المنصورة", "lat": 31.0457777, "lng": 31.3606996}, {"n": "بريد آند بتر", "a": "المنصورة", "lat": 31.0362242, "lng": 31.3949404}, {"n": "جريلو", "a": "المنصورة", "lat": 31.038101, "lng": 31.3665313}, {"n": "دومينوز بيتزا", "a": "المنصورة", "lat": 31.0456921, "lng": 31.3553759}]}, "grills": {"label": "مشويات", "maps": "مشويات المنصورة", "items": [{"n": "ماهر نصير", "a": "استاد المنصورة، ش قناة السويس", "lat": 31.0384499, "lng": 31.3621305}, {"n": "الشرقاوي", "a": "ش أحمد ماهر، تقاطع العبور", "lat": 31.0280809, "lng": 31.3611804}]}, "cafes": {"label": "كافيهات", "maps": "كافيهات المنصورة", "items": [{"n": "ستريو", "a": "ش الجمهورية، أمام جامعة المنصورة", "lat": 31.0458093, "lng": 31.3617815}, {"n": "دافنشي", "a": "حي الجامعة، أمام توكيل سكودا", "lat": 31.0343193, "lng": 31.3586387}, {"n": "ديبو كافيه", "a": "ش جيهان، حي الجامعة", "lat": 31.0457002, "lng": 31.4031882}, {"n": "Coffee & Vibes", "a": "المنصورة", "lat": 31.0413671, "lng": 31.3644158}]}, "sweets": {"label": "حلويات", "maps": "حلويات المنصورة", "items": [{"n": "كريز", "a": "المشاية السفلية، أمام بيبو لاند", "lat": 31.0459888, "lng": 31.3631365}, {"n": "أبو يوسف للحلويات", "a": "ش سيدي عبد القادر من بورسعيد", "lat": 31.0438814, "lng": 31.3816143}, {"n": "كنافة وبسبوسة", "a": "ش الجيش / عبد السلام عارف", "lat": 31.0390601, "lng": 31.3950569}, {"n": "عبد الرحيم قويدر", "a": "6 ش المشاية", "lat": 31.0505444, "lng": 31.399614}]}, "pharmacy": {"label": "صيدليات", "maps": "صيدليات المنصورة", "items": [{"n": "صيدليات العزبي - المشاية", "a": "ش حسني مبارك، المشاية السفلية", "lat": 31.0446735, "lng": 31.3655276}, {"n": "صيدليات العزبي - قناة السويس", "a": "ش قناة السويس", "lat": 31.04995, "lng": 31.39763}, {"n": "صيدليات العزبي - الجمهورية", "a": "ش الجمهورية", "lat": 31.0481052, "lng": 31.3734583}, {"n": "صيدليات الطرشوبي - الجيش", "a": "أمام المحطة الدولية", "lat": 31.035223, "lng": 31.3584003}, {"n": "صيدليات رشدي", "a": "20 ش حسين بيك، الحسينية", "lat": 31.0455214, "lng": 31.3845042}]}, "market": {"label": "سوبر ماركت", "maps": "سوبر ماركت المنصورة", "items": [{"n": "خير زمان", "a": "ش قناة السويس، برج النور", "lat": 31.0622725, "lng": 31.4025948}, {"n": "أولاد رجب - الجيش", "a": "ش الجيش، أمام الاستاد", "lat": 31.0359977, "lng": 31.3941834}, {"n": "أولاد رجب - قناة السويس", "a": "22 ش قناة السويس", "lat": 31.0371259, "lng": 31.3724234}]}}</script>
 <script>
 (function(){
   var DATA = JSON.parse(document.getElementById("placesData").textContent);
+  var form = document.getElementById("orderForm");
   var catsEl = document.getElementById("cats");
   var panel = document.getElementById("placesPanel");
   var title = document.getElementById("placesTitle");
@@ -409,23 +452,132 @@
     var h = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(la1)*Math.cos(la2)*Math.sin(dLng/2)*Math.sin(dLng/2);
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
-  var est = document.getElementById("est"), estHint = document.getElementById("estHint");
+  var est = document.getElementById("est"), estMsg = document.getElementById("estMsg");
   var estKm = document.getElementById("estKm"), estPrice = document.getElementById("estPrice");
   var hKm = document.getElementById("f-est-km"), hPrice = document.getElementById("f-est-price");
+  var fromEl = document.getElementById("f-from"), toEl = document.getElementById("f-to");
+  var fromLabel = "", toLabel = "";
   function fmt(n){ return (Math.round(n * 10) / 10).toFixed(1); }
+  function statusEl(key){ return form.querySelector('[data-status="'+key+'"]'); }
+  function setStatus(key, state, text){
+    var el = statusEl(key); if(!el) return;
+    el.textContent = text; el.className = "geo-status" + (state ? " " + state : "");
+    var b = form.querySelector('[data-geo="'+key+'"]');
+    if(b) b.classList.toggle("done", state === "ok");
+  }
   function recompute(){
-    if(!pickup || !drop){ est.hidden = true; estHint.hidden = false; hKm.value = ""; hPrice.value = ""; return; }
-    var km = haversine(pickup, drop);
-    var price = Math.round(km * PRICING.perKm);
+    var miss = [];
+    if(!pickup) miss.push("مكان الاستلام");
+    if(!drop) miss.push("موقع التسليم");
+    if(miss.length){
+      estKm.textContent = "—"; estPrice.textContent = "—";
+      estMsg.className = "est-note warn";
+      estMsg.textContent = "المسافة لسه مش محسوبة: محتاجين " + miss.join(" و ") + " على الخريطة. اضغط «اختار من الخريطة» جنب الخانة.";
+      hKm.value = ""; hPrice.value = "";
+      return;
+    }
+    var km = haversine(pickup, drop), price = Math.round(km * PRICING.perKm);
     estKm.textContent = fmt(km) + " كم";
     estPrice.textContent = price + " " + PRICING.currency;
     hKm.value = fmt(km); hPrice.value = String(price);
-    est.hidden = false; estHint.hidden = true;
+    estMsg.className = "est-note";
+    estMsg.textContent = km < 0.05
+      ? "المكانين تقريبًا في نفس النقطة، فالمسافة صفر."
+      : "السعر ده تقديري بيتحسب بسعر الكيلو الحالي، والسعر النهائي بيتأكد على واتساب.";
   }
   window.CHEETAH = {
-    setPickup: function(lat, lng){ pickup = (lat === null) ? null : {lat:+lat, lng:+lng}; recompute(); },
-    setDrop: function(lat, lng){ drop = (lat === null) ? null : {lat:+lat, lng:+lng}; recompute(); }
+    setPickup: function(lat, lng){ pickup = (lat === null) ? null : {lat:+lat, lng:+lng}; fromLabel = fromEl.value; recompute(); },
+    setDrop: function(lat, lng){ drop = (lat === null) ? null : {lat:+lat, lng:+lng}; toLabel = toEl.value; recompute(); },
+    setPickupStatus: function(state, text){ setStatus("from", state, text); },
+    setDropStatus: function(state, text){ setStatus("to", state, text); },
+    openPicker: function(target){ openPicker(target); },
+    recompute: recompute
   };
+
+  /* ===== منتقي الموقع على الخريطة (Leaflet + OpenStreetMap، من غير أي API key) ===== */
+  var modal = document.getElementById("mapModal");
+  var mapAddr = document.getElementById("mapAddr");
+  var pick = { target: null, map: null, addr: "", revSeq: 0, revTimer: null };
+  function ensureLeaflet(cb){
+    if(window.L) return cb();
+    var sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
+    sc.onload = cb; sc.onerror = function(){ cb(); };
+    document.head.appendChild(sc);
+  }
+  function openPicker(target){
+    pick.target = target;
+    modal.hidden = false;
+    return ensureLeaflet(function(){ initPicker(target); });
+  }
+  function initPicker(target){
+    var start = (target === "from" ? pickup : drop) || {lat: 31.0409, lng: 31.3785};
+    mapAddr.textContent = "بنجهّز الخريطة...";
+    if(!window.L){
+      mapAddr.textContent = "الخريطة مش متحملة عندك (الإنترنت أو مانع الإعلانات). جرب تحدّث الصفحة أو استخدم «موقعي الحالي».";
+      return;
+    }
+    if(!pick.map){
+      pick.map = L.map("pickMap", {zoomControl: true}).setView([start.lat, start.lng], 15);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      }).addTo(pick.map);
+      pick.map.on("moveend", function(){ scheduleReverse(); });
+    } else {
+      pick.map.setView([start.lat, start.lng], 15);
+    }
+    setTimeout(function(){ pick.map.invalidateSize(); scheduleReverse(); }, 220);
+  }
+  function closePicker(){ modal.hidden = true; }
+  function scheduleReverse(){
+    clearTimeout(pick.revTimer);
+    pick.revTimer = setTimeout(reverseGeocode, 650);
+  }
+  function reverseGeocode(){
+    if(!pick.map) return;
+    var c = pick.map.getCenter(), seq = ++pick.revSeq;
+    mapAddr.textContent = "بنجيب العنوان...";
+    var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ar&lat=" + c.lat.toFixed(6) + "&lon=" + c.lng.toFixed(6);
+    fetch(url, {headers: {"Accept": "application/json"}})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(seq !== pick.revSeq) return;
+        var dn = (d && d.display_name) ? String(d.display_name) : "";
+        pick.addr = dn ? dn.split(",").slice(0, 4).join(",").trim() : "";
+        mapAddr.textContent = pick.addr ? ("العنوان التقريبي: " + pick.addr) : "مفيش عنوان معروف للنقطة دي، بس الإحداثيات هتتسجل عادي.";
+      })
+      .catch(function(){
+        if(seq !== pick.revSeq) return;
+        pick.addr = "";
+        mapAddr.textContent = "مش قادرين نجيب العنوان دلوقتي، بس الإحداثيات هتتسجل عادي.";
+      });
+  }
+  document.getElementById("mapClose").addEventListener("click", closePicker);
+  document.getElementById("mapCancel").addEventListener("click", closePicker);
+  modal.addEventListener("click", function(e){ if(e.target === modal) closePicker(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !modal.hidden) closePicker(); });
+  document.getElementById("mapConfirm").addEventListener("click", function(){
+    if(!pick.map) return;
+    var c = pick.map.getCenter();
+    var lat = +c.lat.toFixed(6), lng = +c.lng.toFixed(6);
+    var link = "https://maps.google.com/?q=" + lat + "," + lng;
+    var target = pick.target;
+    var locInput = form.querySelector('[data-loc="'+target+'"]');
+    var textInput = target === "from" ? fromEl : toEl;
+    if(locInput) locInput.value = link;
+    if(!textInput.value.trim() && pick.addr) textInput.value = pick.addr;
+    if(target === "from"){ pickup = {lat:lat, lng:lng}; fromLabel = fromEl.value; }
+    else { drop = {lat:lat, lng:lng}; toLabel = toEl.value; }
+    setStatus(target, "ok", "تم تحديد المكان على الخريطة ✓");
+    textInput.closest(".field").classList.remove("bad");
+    recompute();
+    closePicker();
+  });
+
+  /* لو المستخدم غيّر العنوان بنفسه، الإحداثيات القديمة بتتشال */
+  fromEl.addEventListener("input", function(){ if(pickup && fromEl.value !== fromLabel){ pickup = null; recompute(); } });
+  toEl.addEventListener("input", function(){ if(drop && toEl.value !== toLabel){ drop = null; recompute(); } });
+  recompute();
   var ONE = {restaurants:"مطعم", grills:"مشويات", cafes:"كافيه", sweets:"حلويات", pharmacy:"صيدلية", market:"سوبر ماركت"};
   function mapsUrl(q){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); }
   function render(key){
@@ -449,6 +601,8 @@
         b.classList.add("sel");
         fromInput.value = it.n + (it.a ? " - " + it.a : "");
         if(it.lat && it.lng){ pickup = {lat: it.lat, lng: it.lng}; } else { pickup = null; }
+        fromLabel = fromInput.value;
+        setStatus("from", it.lat ? "ok" : "", it.lat ? "تم اختيار المكان ✓" : "اختياري");
         recompute();
         typeInput.value = ONE[key] || d.label;
         customHint.hidden = true;
@@ -487,5 +641,6 @@
   });
 })();
 </script>
+
 </body>
 </html>
