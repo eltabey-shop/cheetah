@@ -189,7 +189,7 @@
       </div>
       <form class="form-card" id="orderForm" novalidate>
         <h3>نموذج الطلب</h3>
-        <p class="sub">املا البيانات وحدد المواقع لو حابب، والطلب هيتجهز لوحده على واتساب.</p>
+        <p class="sub">املا البيانات، والطلب هيتجهز لوحده على واتساب.</p>
         <div class="cart-box" id="cartBox" hidden>
           <div class="cb-head"><span>أصناف السلة</span><button type="button" class="cb-edit" id="cartEdit">تعديل السلة</button></div>
           <ul class="cb-list" id="cartList"></ul>
@@ -214,7 +214,7 @@
             <input id="f-from" name="from_addr" type="text" placeholder="مثال: ويليز، شارع الجمهورية" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug-from">
             <ul class="addr-sug" id="sug-from" hidden></ul>
           </div>
-          <p class="geo-status" data-status="from">اكتب اسم المكان أو الشارع، واختار من الاقتراحات عشان نحسب المسافة.</p>
+          <p class="geo-status" data-status="from">اكتب اسم المكان أو الشارع، واختار من الاقتراحات لو ظهرت.</p>
           <input type="hidden" name="from_type" id="f-from-type" value="">
           <span class="err">اكتب مكان الاستلام.</span>
         </div>
@@ -226,7 +226,7 @@
             <input id="f-to" name="to_addr" type="text" placeholder="مثال: شارع الجمهورية، عمارة ٥" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug-to">
             <ul class="addr-sug" id="sug-to" hidden></ul>
           </div>
-          <p class="geo-status" data-status="to">اكتب الشارع أو العلامة المميزة، واختار من الاقتراحات.</p>
+          <p class="geo-status" data-status="to">اكتب الشارع أو العلامة المميزة، واختار من الاقتراحات لو ظهرت.</p>
           <span class="err">اكتب عنوان التسليم.</span>
         </div>
 
@@ -472,7 +472,7 @@
       if(!ul.children.length){
         var li = document.createElement("li");
         li.className = "no-res";
-        li.textContent = "مفيش اقتراحات بالاسم ده. كمّل العنوان بالتفصيل، والسعر هيتأكد على واتساب.";
+        li.textContent = "مفيش اقتراحات بالاسم ده. كمّل العنوان بالتفصيل.";
         ul.appendChild(li);
       }
       open();
@@ -550,7 +550,7 @@
     b.innerHTML = '<span class="p-img"><svg aria-hidden="true"><use href="#' + (CAT_ICO[key] || "i-food") + '"/></svg><span class="p-ini"></span></span>' +
       '<span class="p-body"><span class="p-name"></span><span class="p-addr"></span>' +
       '<span class="p-meta"><span class="p-rate"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 17.3-6.2 3.7 1.7-7L2 9.2l7.1-.6L12 2l2.9 6.6 7.1.6-5.5 4.8 1.7 7z"/></svg>جديد</span>' +
-      '<span class="p-sep"></span><span>التوصيل حسب المسافة</span></span></span>';
+      '<span class="p-sep"></span><span>توصيل داخل المنصورة</span></span></span>';
     b.querySelector(".p-ini").textContent = (it.n || "").trim().charAt(0);
     b.querySelector(".p-name").textContent = it.n;
     b.querySelector(".p-addr").textContent = it.a || "المنصورة";
