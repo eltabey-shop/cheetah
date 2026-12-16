@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261216d">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"شيتا CHEETAH","description":"شركة توصيل داخل المنصورة - توصيل سريع وآمن في جميع أنحاء المنصورة.","slogan":"السرعة مش مجرد اسم!","telephone":"+201093391294","areaServed":{"@type":"City","name":"المنصورة"},"address":{"@type":"PostalAddress","addressLocality":"المنصورة","addressCountry":"EG"}}
@@ -209,6 +209,12 @@
       <form class="form-card" id="orderForm" novalidate>
         <h3>نموذج الطلب</h3>
         <p class="sub">املا البيانات وحدد المواقع لو حابب، والطلب هيتجهز لوحده على واتساب.</p>
+        <div class="cart-box" id="cartBox" hidden>
+          <div class="cb-head"><span>أصناف السلة</span><button type="button" class="cb-edit" id="cartEdit">تعديل السلة</button></div>
+          <ul class="cb-list" id="cartList"></ul>
+          <div class="cb-total"><span>إجمالي الأصناف</span><b id="cartTotal">0 جنيه</b></div>
+          <input type="hidden" name="items_text" id="f-items-text" value="">
+        </div>
         <div class="field" data-f="name">
           <label for="f-name">الاسم</label>
           <input id="f-name" name="name" type="text" autocomplete="name" placeholder="اسمك" required>
@@ -260,9 +266,9 @@
         </div>
 
         <div class="field" data-f="details">
-          <label for="f-details">تفاصيل الطلب</label>
-          <textarea id="f-details" name="details" placeholder="مثال: طلب رقم ...، الدفع كاش، ملاحظات" required></textarea>
-          <span class="err">اكتب تفاصيل الطلب.</span>
+          <label for="f-details">ملاحظات الطلب</label>
+          <textarea id="f-details" name="details" placeholder="اختياري لو اخترت أصناف: مثال من غير بصل، الدور الرابع" required></textarea>
+          <span class="err">اكتب ملاحظات الطلب أو اختار أصناف من السلة.</span>
         </div>
         <div class="est" id="est">
           <div class="est-row"><span>المسافة التقريبية</span><b id="estKm">—</b></div>
@@ -270,6 +276,14 @@
           <p class="est-note" id="estMsg">لسه محتاجين مكان الاستلام وموقع التسليم على الخريطة.</p>
           <input type="hidden" name="est_km" id="f-est-km" value="">
           <input type="hidden" name="est_price" id="f-est-price" value="">
+        </div>
+        <div class="pay-box">
+          <div class="pb-head">طريقة الدفع</div>
+          <label class="pay-opt">
+            <input type="radio" name="pay" value="كاش عند الاستلام" checked>
+            <span class="po-txt"><b>كاش عند الاستلام</b><small>بتدفع للمندوب لما الطلب يوصلك</small></span>
+          </label>
+          <p class="pay-note">الدفع أونلاين (فيزا أو محفظة) لسه مش متاح، وهيتضاف لما صاحب الشركة يظبطه.</p>
         </div>
         <button class="btn btn-y" type="submit">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.9-3.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>
@@ -340,7 +354,9 @@
     if(t(d.get("to_loc"))) L.push("لوكيشن التسليم: " + t(d.get("to_loc")));
     if(t(d.get("est_km"))) L.push("المسافة التقريبية: " + t(d.get("est_km")) + " كم");
     if(t(d.get("est_price"))) L.push("التكلفة التقديرية: " + t(d.get("est_price")) + " جنيه (تقديري، بيتأكد على واتساب)");
-    L.push("تفاصيل الطلب: " + t(d.get("details")));
+    if(t(d.get("items_text"))) L.push("", t(d.get("items_text")));
+    L.push("طريقة الدفع: " + (t(d.get("pay")) || "كاش عند الاستلام"));
+    L.push("ملاحظات: " + (t(d.get("details")) || "—"));
     return L.join("\n");
   }
   Array.prototype.forEach.call(form.querySelectorAll("[data-geo]"), function(btn){
@@ -382,9 +398,10 @@
   form.addEventListener("submit", function(e){
     e.preventDefault();
     var bad = false;
+    var hasItems = !!t(new FormData(form).get("items_text"));
     FIELDS.forEach(function(n){
       var w = wrapOf(n), input = w.querySelector("input:not([type=hidden]),textarea");
-      var good = valid(n, input.value);
+      var good = (n === "details" && hasItems) ? true : valid(n, input.value);
       w.classList.toggle("bad", !good);
       if(!good) bad = true;
     });
@@ -402,7 +419,12 @@
             name: t(d0.get("name")), phone: t(d0.get("phone")),
             from_addr: t(d0.get("from_addr")), from_type: t(d0.get("from_type")), from_loc: t(d0.get("from_loc")),
             to_addr: t(d0.get("to_addr")), to_loc: t(d0.get("to_loc")),
-            km: t(d0.get("est_km")), price: t(d0.get("est_price")), details: t(d0.get("details"))
+            km: t(d0.get("est_km")), price: t(d0.get("est_price")),
+            pay: t(d0.get("pay")) || "كاش عند الاستلام",
+            items: t(d0.get("items_text")),
+            details: (t(d0.get("items_text"))
+              ? (t(d0.get("items_text")) + (t(d0.get("details")) ? "\nملاحظات: " + t(d0.get("details")) : ""))
+              : t(d0.get("details")))
           })});
       }catch(err){}
     }
@@ -410,6 +432,7 @@
     fallback.href = url;
     ok.classList.add("show");
     window.open(url, "_blank", "noopener");
+    if(window.CHEETAH_ORDER && window.CHEETAH_ORDER.clear) window.CHEETAH_ORDER.clear();
   });
   form.addEventListener("input", function(e){
     var w = e.target.closest(".field");
@@ -417,6 +440,34 @@
   });
 })();
 </script>
+<div class="sheet" id="placeSheet" hidden>
+  <div class="sheet-panel">
+    <div class="sh-head">
+      <button class="sh-back" type="button" id="placeBack" aria-label="رجوع">→</button>
+      <div class="sh-ttl"><b id="placeName">—</b><small id="placeAddr"></small></div>
+    </div>
+    <div class="sh-body" id="placeBody"></div>
+    <div class="sh-foot">
+      <div class="sh-total"><small>إجمالي الأصناف</small><b id="placeTotal">0 جنيه</b></div>
+      <button class="btn btn-y" type="button" id="placeToCart">السلة</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="cartSheet" hidden>
+  <div class="sheet-panel">
+    <div class="sh-head">
+      <button class="sh-back" type="button" id="cartBack" aria-label="رجوع">→</button>
+      <div class="sh-ttl"><b>سلة الطلب</b><small id="cartPlace">—</small></div>
+    </div>
+    <div class="sh-body" id="cartBody"></div>
+    <div class="sh-foot">
+      <div class="sh-total"><small>الإجمالي</small><b id="cartTotal2">0 جنيه</b></div>
+      <button class="btn btn-y" type="button" id="cartGo">كمّل الطلب</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="mapModal" hidden>
   <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
     <div class="modal-head">
@@ -857,6 +908,7 @@
     fromInput.classList.remove("bad");
     fromInput.closest(".field").classList.remove("bad");
     showCart(it.n);
+    if(window.CHEETAH_ORDER && window.CHEETAH_ORDER.openPlace){ window.CHEETAH_ORDER.openPlace(it, key); return; }
     var formEl = document.getElementById("orderForm");
     formEl.scrollIntoView({behavior:"smooth", block:"start"});
     fromInput.focus({preventScroll:true});
@@ -946,5 +998,243 @@
 })();
 </script>
 
+<script>
+/* ===== سلة وأصناف (زي طلبات): مكان ← منيو ← سلة ← تشيك أوت ===== */
+(function(){
+  var form = document.getElementById("orderForm");
+  var placeSheet = document.getElementById("placeSheet"), cartSheet = document.getElementById("cartSheet");
+  var placeNameEl = document.getElementById("placeName"), placeAddrEl = document.getElementById("placeAddr"), placeBody = document.getElementById("placeBody");
+  var placeTotalEl = document.getElementById("placeTotal");
+  var cartBody = document.getElementById("cartBody"), cartPlaceEl = document.getElementById("cartPlace"), cartTotal2 = document.getElementById("cartTotal2");
+  var cartBox = document.getElementById("cartBox"), cartList = document.getElementById("cartList"), cartTotalEl = document.getElementById("cartTotal"), itemsTextEl = document.getElementById("f-items-text");
+  var cartInfo = document.getElementById("cartInfo"), ciName = document.getElementById("ciName"), ciLbl = document.querySelector("#cartInfo .ci-lbl"), dockGo = document.getElementById("dockGo");
+  var KEY = "cheetah_cart_v1";
+  var CUR = "جنيه";
+  var MENU = {places: {}};
+  var cart = {place: "", addr: "", cat: "", items: []};
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY); if(!raw) return;
+      var d = JSON.parse(raw);
+      if(d && Array.isArray(d.items)){
+        cart.place = d.place || ""; cart.addr = d.addr || ""; cart.cat = d.cat || "";
+        cart.items = d.items.filter(function(x){ return x && x.n; }).map(function(x){ return {n: x.n, p: +x.p || 0, d: x.d || "", q: Math.max(1, +x.q || 1)}; });
+      }
+    }catch(e){}
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cart)); }catch(e){} }
+  function norm(s){
+    return String(s || "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/[\u064B-\u0652\u0640]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function menuFor(name){
+    if(!name) return null;
+    var ps = (MENU && MENU.places) || {}, k, n = norm(name);
+    if(ps[name]) return ps[name];
+    for(k in ps){ if(norm(k) === n) return ps[k]; }
+    for(k in ps){ var nk = norm(k); if(nk && (nk.indexOf(n) > -1 || n.indexOf(nk) > -1)) return ps[k]; }
+    return null;
+  }
+  function menuItems(){ var m = menuFor(cart.place); return (m && m.items) || []; }
+  function total(){ return cart.items.reduce(function(s, x){ return s + (+x.p || 0) * (+x.q || 0); }, 0); }
+  function count(){ return cart.items.reduce(function(s, x){ return s + (+x.q || 0); }, 0); }
+  function money(n){ return (Math.round(n * 100) / 100) + " " + CUR; }
+  function qtyOf(name){ var f = cart.items.filter(function(x){ return x.n === name; })[0]; return f ? +f.q : 0; }
+
+  /* ===== تحميل بيانات المنيو ===== */
+  fetch("menu.json", {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(d && d.places){ MENU = d; if(d.currency) CUR = d.currency; }
+      if(!placeSheet.hidden) renderPlace();
+    })
+    .catch(function(){});
+
+  /* ===== مكان ===== */
+  function itemRow(it){
+    var row = document.createElement("div"); row.className = "mi";
+    var img = document.createElement("span"); img.className = "mi-img";
+    img.innerHTML = '<svg aria-hidden="true"><use href="#i-food"/></svg><span class="mi-ini"></span>';
+    img.querySelector(".mi-ini").textContent = (it.n || "").trim().charAt(0);
+    var body = document.createElement("div"); body.className = "mi-body";
+    var nm = document.createElement("b"); nm.className = "mi-n"; nm.textContent = it.n || "صنف";
+    var ds = document.createElement("span"); ds.className = "mi-d"; ds.textContent = it.d || "";
+    var pr = document.createElement("span"); pr.className = "mi-p"; pr.textContent = money(+it.p || 0);
+    body.appendChild(nm); if(it.d) body.appendChild(ds); body.appendChild(pr);
+    var act = document.createElement("div"); act.className = "mi-act";
+    function paint(){
+      act.innerHTML = "";
+      var q = qtyOf(it.n);
+      if(q > 0){
+        var minus = document.createElement("button"); minus.type = "button"; minus.className = "st-btn"; minus.textContent = "−"; minus.setAttribute("aria-label", "تقليل");
+        var num = document.createElement("span"); num.className = "st-n"; num.textContent = q;
+        var plus = document.createElement("button"); plus.type = "button"; plus.className = "st-btn"; plus.textContent = "+"; plus.setAttribute("aria-label", "زيادة");
+        minus.addEventListener("click", function(){ setQty(it.n, qtyOf(it.n) - 1); });
+        plus.addEventListener("click", function(){ setQty(it.n, qtyOf(it.n) + 1); });
+        act.appendChild(minus); act.appendChild(num); act.appendChild(plus);
+      } else {
+        var add = document.createElement("button"); add.type = "button"; add.className = "mi-add"; add.textContent = "أضف";
+        add.addEventListener("click", function(){ setQty(it.n, 1, it); });
+        act.appendChild(add);
+      }
+    }
+    paint();
+    row.appendChild(img); row.appendChild(body); row.appendChild(act);
+    row.__paint = paint;
+    return row;
+  }
+  function renderPlace(){
+    placeNameEl.textContent = cart.place || "المكان";
+    placeAddrEl.textContent = cart.addr || "المنصورة";
+    placeBody.innerHTML = "";
+    var its = menuItems();
+    if(!its.length){
+      var box = document.createElement("div"); box.className = "menu-empty";
+      var t1 = document.createElement("b"); t1.textContent = "المنيو لسه مش مرفوع للمكان ده";
+      var p1 = document.createElement("p");
+      p1.textContent = "مفيش أصناف وأسعار حقيقية لـ «" + (cart.place || "المكان") + "» لحد الآن. تقدر تطلب بالتليفون، أو تكمّل الطلب كطلب حر وتكتب اللي عايزه في الملاحظات.";
+      var acts = document.createElement("div"); acts.className = "me-acts";
+      var call = document.createElement("a"); call.className = "btn btn-ghost"; call.href = "tel:01093391294"; call.textContent = "اتصل بشيتا";
+      var free = document.createElement("button"); free.type = "button"; free.className = "btn btn-y"; free.textContent = "كمّل كطلب حر";
+      free.addEventListener("click", function(){ closeAll(); goForm(); });
+      acts.appendChild(call); acts.appendChild(free);
+      box.appendChild(t1); box.appendChild(p1); box.appendChild(acts);
+      placeBody.appendChild(box);
+    } else {
+      its.forEach(function(it){ placeBody.appendChild(itemRow(it)); });
+    }
+    placeTotalEl.textContent = money(total());
+  }
+  function setQty(name, q, it){
+    var f = cart.items.filter(function(x){ return x.n === name; })[0];
+    if(q <= 0){
+      cart.items = cart.items.filter(function(x){ return x.n !== name; });
+    } else if(f){ f.q = q; }
+    else if(it){ cart.items.push({n: it.n, p: +it.p || 0, d: it.d || "", q: q}); }
+    save(); refresh();
+  }
+  function refresh(){
+    if(!placeSheet.hidden) renderPlace();
+    if(!cartSheet.hidden) renderCart();
+    updateDock(); syncForm();
+  }
+  function openPlace(it, key){
+    if(cart.items.length && cart.place && cart.place !== it.n){
+      if(!window.confirm("السلة فيها أصناف من «" + cart.place + "». نفضّيها ونبدأ من «" + it.n + "»؟")) return;
+      cart.items = [];
+    }
+    cart.place = it.n; cart.addr = it.a || ""; cart.cat = key || "";
+    save(); refresh();
+    placeSheet.hidden = false; document.body.classList.add("sheet-open");
+    placeSheet.scrollTop = 0;
+  }
+  /* ===== السلة ===== */
+  function renderCart(){
+    cartPlaceEl.textContent = cart.place || "—";
+    cartBody.innerHTML = "";
+    if(!cart.items.length){
+      var e = document.createElement("div"); e.className = "menu-empty";
+      var b = document.createElement("b"); b.textContent = "السلة فاضية";
+      var p = document.createElement("p"); p.textContent = "اختار مكان من الأقسام، وبعدها ضيف الأصناف اللي عايزها.";
+      e.appendChild(b); e.appendChild(p);
+      cartBody.appendChild(e);
+    } else {
+      cart.items.forEach(function(x){
+        var row = document.createElement("div"); row.className = "ci-row";
+        var nm = document.createElement("div"); nm.className = "ci-nm";
+        var b = document.createElement("b"); b.textContent = x.n;
+        var p = document.createElement("span"); p.className = "ci-pr"; p.textContent = money(+x.p || 0) + " × " + x.q + " = " + money((+x.p || 0) * (+x.q || 0));
+        nm.appendChild(b); nm.appendChild(p);
+        var act = document.createElement("div"); act.className = "mi-act";
+        var minus = document.createElement("button"); minus.type = "button"; minus.className = "st-btn"; minus.textContent = "−";
+        var num = document.createElement("span"); num.className = "st-n"; num.textContent = x.q;
+        var plus = document.createElement("button"); plus.type = "button"; plus.className = "st-btn"; plus.textContent = "+";
+        minus.addEventListener("click", function(){ setQty(x.n, +x.q - 1); });
+        plus.addEventListener("click", function(){ setQty(x.n, +x.q + 1); });
+        act.appendChild(minus); act.appendChild(num); act.appendChild(plus);
+        row.appendChild(nm); row.appendChild(act);
+        cartBody.appendChild(row);
+      });
+      var clr = document.createElement("button"); clr.type = "button"; clr.className = "cart-clear"; clr.textContent = "فضّي السلة";
+      clr.addEventListener("click", function(){ cart.items = []; save(); refresh(); });
+      cartBody.appendChild(clr);
+    }
+    cartTotal2.textContent = money(total());
+  }
+  function openCart(){
+    renderCart();
+    cartSheet.hidden = false; document.body.classList.add("sheet-open");
+  }
+  function closeAll(){
+    placeSheet.hidden = true; cartSheet.hidden = true;
+    document.body.classList.remove("sheet-open");
+  }
+  function goForm(){
+    closeAll();
+    setTimeout(function(){
+      form.scrollIntoView({behavior: "smooth", block: "start"});
+      var n = document.getElementById("f-name");
+      if(n) n.focus({preventScroll: true});
+    }, 120);
+  }
+  /* ===== بار السلة تحت ===== */
+  function updateDock(){
+    var c = count(), t = total();
+    if(!cartInfo || !dockGo) return;
+    if(c > 0){
+      if(ciLbl) ciLbl.textContent = c + " صنف · " + money(t);
+      if(ciName) ciName.textContent = cart.place || "السلة";
+      cartInfo.classList.add("on");
+      dockGo.textContent = "السلة";
+      dockGo.setAttribute("href", "#");
+      dockGo.onclick = function(e){ e.preventDefault(); openCart(); };
+    } else {
+      if(ciLbl) ciLbl.textContent = "هنستلم من";
+      if(ciName && cart.place) ciName.textContent = cart.place;
+      dockGo.textContent = cart.place ? "كمّل الطلب" : "اطلب الآن";
+      dockGo.setAttribute("href", "#order");
+      dockGo.onclick = null;
+    }
+  }
+  /* ===== ملخص السلة جوه الفورم ===== */
+  function syncForm(){
+    if(!cartBox) return;
+    var its = cart.items;
+    if(!its.length){ cartBox.hidden = true; if(itemsTextEl) itemsTextEl.value = ""; return; }
+    cartBox.hidden = false;
+    cartList.innerHTML = "";
+    its.forEach(function(x){
+      var li = document.createElement("li");
+      var q = document.createElement("span"); q.className = "cb-q"; q.textContent = x.q + "×";
+      var n = document.createElement("span"); n.className = "cb-n"; n.textContent = x.n;
+      var p = document.createElement("span"); p.className = "cb-p"; p.textContent = money((+x.p || 0) * (+x.q || 0));
+      li.appendChild(q); li.appendChild(n); li.appendChild(p);
+      cartList.appendChild(li);
+    });
+    cartTotalEl.textContent = money(total());
+    var lines = ["الأصناف من: " + (cart.place || "—")];
+    its.forEach(function(x){ lines.push("- " + x.q + "× " + x.n + " = " + money((+x.p || 0) * (+x.q || 0))); });
+    lines.push("إجمالي الأصناف: " + money(total()));
+    if(itemsTextEl) itemsTextEl.value = lines.join("\n");
+  }
+
+  document.getElementById("placeBack").addEventListener("click", closeAll);
+  document.getElementById("cartBack").addEventListener("click", function(){
+    cartSheet.hidden = true;
+    if(cart.place){ placeSheet.hidden = false; renderPlace(); }
+    else document.body.classList.remove("sheet-open");
+  });
+  document.getElementById("placeToCart").addEventListener("click", function(){
+    placeSheet.hidden = true; openCart();
+  });
+  document.getElementById("cartGo").addEventListener("click", goForm);
+  var cartEdit = document.getElementById("cartEdit");
+  if(cartEdit) cartEdit.addEventListener("click", openCart);
+
+  load(); updateDock(); syncForm();
+  window.CHEETAH_ORDER = {openPlace: openPlace, openCart: openCart, cart: cart,
+    clear: function(){ cart.items = []; save(); refresh(); }};
+})();
+</script>
 </body>
 </html>
