@@ -462,13 +462,13 @@ footer{color:#EAF0F7}
 .res-load{list-style:none;font-size:13px;color:#98A2B3;padding:8px 6px}
 .map-pick .pin{transition:transform .18s ease,filter .18s ease;z-index:900}
 .map-pick .pin.moving{transform:translate(-50%,-120%) scale(1.1);filter:drop-shadow(0 10px 14px rgba(16,24,40,.35))}
-.map-loc{position:absolute;z-index:920;inset-inline-end:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;
+.map-loc{position:absolute;z-index:920;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;
   background:#fff;border:1px solid var(--t-line);color:var(--t-ink);border-radius:999px;padding:8px 13px;font:inherit;
   font-size:13px;font-weight:800;box-shadow:0 6px 16px -6px rgba(16,24,40,.4);cursor:pointer}
 .map-loc svg{width:16px;height:16px;fill:none;stroke:var(--t-gold);stroke-width:2;stroke-linecap:round}
 .map-loc.busy{opacity:.55}
 .map-loc[disabled]{cursor:progress}
-.map-zoom{position:absolute;z-index:920;inset-inline-end:10px;top:10px;display:grid;gap:6px}
+.map-zoom{position:absolute;z-index:920;right:10px;top:10px;display:grid;gap:6px}
 .map-zoom button{width:36px;height:36px;border-radius:11px;border:1px solid var(--t-line);background:#fff;color:var(--t-ink);
   font-size:19px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 6px 16px -8px rgba(16,24,40,.45)}
 .map-zoom button:active{background:#F2F4F7}
