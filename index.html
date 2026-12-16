@@ -1124,8 +1124,9 @@
       cart.items = [];
     }
     cart.place = it.n; cart.addr = it.a || ""; cart.cat = key || "";
-    save(); refresh();
+    save();
     placeSheet.hidden = false; document.body.classList.add("sheet-open");
+    refresh();
     placeSheet.scrollTop = 0;
   }
   /* ===== السلة ===== */
