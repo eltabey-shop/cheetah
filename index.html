@@ -162,6 +162,11 @@
     <div class="wrap">
       <svg class="sprite" aria-hidden="true" focusable="false"><symbol id="i-food" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a3 3 0 0 0 3 3v7M7 3v6M11 3v6M17 3c-1.5 2-2 4-2 6 0 2 .7 3 2 3v9"/></symbol><symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 6.5-2.6 6.5-6 0-4.4-4.5-6.5-4.5-11 0 0-2 1.5-2 4.5 0 1.6.8 2.6 0 3.5-1-1-1.5-2.5-1.5-4C8.5 11 5.5 13 5.5 16c0 3.4 2.5 6 6.5 6Z"/></symbol><symbol id="i-cafe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M16 9h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M4 22h13"/></symbol><symbol id="i-cake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16v-6a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6Z"/><path d="M12 8V5"/><path d="M8 11V9M16 11V9"/></symbol><symbol id="i-pharm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4h4v6h-4v4H9v-4H5V7h4V3Z"/></symbol><symbol id="i-free" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3z"/><path d="M14 12h4l3 3v2h-7"/><circle cx="7" cy="19" r="1.6"/><circle cx="17.5" cy="19" r="1.6"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M3 4h2l2.5 11h11L21 7H6"/></symbol></svg>
+      <div class="pl-search">
+        <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="placeSearch" type="search" placeholder="دوّر على مطعم، كافيه، صيدلية..." aria-label="ابحث عن مكان" autocomplete="off">
+        <button type="button" class="clr" id="searchClear" aria-label="مسح البحث" hidden>&#10005;</button>
+      </div>
       <div class="sec-head">
         <p class="kicker">بنوصّل من</p>
         <h2>اختار نوع المكان، وحدد من فين</h2>
@@ -299,7 +304,11 @@
 </footer>
 
 <div class="dock">
-  <a class="btn btn-y" href="https://wa.me/201093391294" target="_blank" rel="noopener">اطلب على واتساب</a>
+  <div class="cart-info" id="cartInfo">
+    <span class="ci-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7Z"/><path d="M9 7V5.6a3 3 0 0 1 6 0V7"/></svg></span>
+    <span class="ci-txt"><span class="ci-lbl">هنستلم من</span><span class="ci-name" id="ciName">—</span></span>
+  </div>
+  <a class="btn btn-y" href="#order" id="dockGo">اطلب الآن</a>
   <a class="btn btn-ghost" href="tel:01093391294">اتصل</a>
 </div>
 
@@ -675,6 +684,45 @@
   recompute();
   var ONE = {restaurants:"مطعم", grills:"مشويات", cafes:"كافيه", sweets:"حلويات", pharmacy:"صيدلية", market:"سوبر ماركت"};
   function mapsUrl(q){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); }
+  var CAT_ICO = {restaurants:"i-food", grills:"i-flame", cafes:"i-cafe", sweets:"i-cake", pharmacy:"i-pharm", market:"i-cart", custom:"i-free"};
+  var cartInfo = document.getElementById("cartInfo"), ciName = document.getElementById("ciName"), dockGo = document.getElementById("dockGo");
+  function showCart(name){
+    if(!cartInfo || !ciName) return;
+    ciName.textContent = name;
+    cartInfo.classList.add("on");
+    if(dockGo) dockGo.textContent = "كمّل الطلب";
+  }
+  function pickPlace(it, key, btn){
+    Array.prototype.forEach.call(list.querySelectorAll(".p-btn"), function(x){ x.classList.remove("sel"); });
+    if(btn) btn.classList.add("sel");
+    fromInput.value = it.n + (it.a ? " - " + it.a : "");
+    if(it.lat && it.lng){ pickup = {lat: it.lat, lng: it.lng}; } else { pickup = null; }
+    fromLabel = fromInput.value;
+    setStatus("from", it.lat ? "ok" : "", it.lat ? "تم اختيار المكان ✓" : "اختياري");
+    recompute();
+    typeInput.value = ONE[key] || (DATA[key] ? DATA[key].label : "");
+    customHint.hidden = true;
+    fromInput.classList.remove("bad");
+    fromInput.closest(".field").classList.remove("bad");
+    showCart(it.n);
+    var formEl = document.getElementById("orderForm");
+    formEl.scrollIntoView({behavior:"smooth", block:"start"});
+    fromInput.focus({preventScroll:true});
+  }
+  function cardFor(it, key){
+    var li = document.createElement("li"); li.className = "p-card";
+    var b = document.createElement("button"); b.type = "button"; b.className = "p-btn";
+    b.innerHTML = '<span class="p-img"><svg aria-hidden="true"><use href="#' + (CAT_ICO[key] || "i-food") + '"/></svg><span class="p-ini"></span></span>' +
+      '<span class="p-body"><span class="p-name"></span><span class="p-addr"></span>' +
+      '<span class="p-meta"><span class="p-rate"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 17.3-6.2 3.7 1.7-7L2 9.2l7.1-.6L12 2l2.9 6.6 7.1.6-5.5 4.8 1.7 7z"/></svg>جديد</span>' +
+      '<span class="p-sep"></span><span>التوصيل حسب المسافة</span></span></span>';
+    b.querySelector(".p-ini").textContent = (it.n || "").trim().charAt(0);
+    b.querySelector(".p-name").textContent = it.n;
+    b.querySelector(".p-addr").textContent = it.a || "المنصورة";
+    b.addEventListener("click", function(){ pickPlace(it, key, b); });
+    li.appendChild(b);
+    return li;
+  }
   function render(key){
     var d = DATA[key]; if(!d) return;
     current = key;
@@ -684,32 +732,41 @@
     title.textContent = "أماكن " + d.label + " في المنصورة";
     mapsAll.href = mapsUrl(d.maps);
     list.innerHTML = "";
-    d.items.forEach(function(it){
-      var li = document.createElement("li");
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "place-btn";
-      b.innerHTML = '<span class="pn"></span><span class="pa"></span>';
-      b.querySelector(".pn").textContent = it.n;
-      b.querySelector(".pa").textContent = it.a || "";
-      b.addEventListener("click", function(){
-        Array.prototype.forEach.call(list.querySelectorAll(".place-btn"), function(x){ x.classList.remove("sel"); });
-        b.classList.add("sel");
-        fromInput.value = it.n + (it.a ? " - " + it.a : "");
-        if(it.lat && it.lng){ pickup = {lat: it.lat, lng: it.lng}; } else { pickup = null; }
-        fromLabel = fromInput.value;
-        setStatus("from", it.lat ? "ok" : "", it.lat ? "تم اختيار المكان ✓" : "اختياري");
-        recompute();
-        typeInput.value = ONE[key] || d.label;
-        customHint.hidden = true;
-        fromInput.classList.remove("bad");
-        fromInput.closest(".field").classList.remove("bad");
-        var form = document.getElementById("orderForm");
-        form.scrollIntoView({behavior:"smooth", block:"start"});
-        fromInput.focus({preventScroll:true});
-      });
-      li.appendChild(b); list.appendChild(li);
-    });
+    d.items.forEach(function(it){ list.appendChild(cardFor(it, key)); });
     panel.hidden = false;
+  }
+  /* البحث اللي فوق في أول الصفحة */
+  var plSearchEl = document.getElementById("placeSearch"), plClearBtn = document.getElementById("searchClear"), plSearchTimer = null;
+  function allItems(){
+    var out = [];
+    Object.keys(DATA).forEach(function(k){ (DATA[k].items || []).forEach(function(it){ out.push({it: it, k: k}); }); });
+    return out;
+  }
+  function doSearchPlaces(){
+    if(!plSearchEl) return;
+    var q = (plSearchEl.value || "").trim();
+    if(q.length < 2){
+      plClearBtn.hidden = true;
+      if(current){ render(current); } else { list.innerHTML = ""; panel.hidden = true; }
+      return;
+    }
+    plClearBtn.hidden = false;
+    var hits = allItems().filter(function(o){
+      return ((o.it.n || "") + " " + (o.it.a || "")).toLowerCase().indexOf(q.toLowerCase()) > -1;
+    });
+    list.innerHTML = "";
+    title.textContent = "نتايج البحث (" + hits.length + ")";
+    if(!hits.length){
+      var li = document.createElement("li"); li.className = "p-empty";
+      li.textContent = "مفيش مكان بالاسم ده. جرّب اسم تاني أو اختار من الأقسام.";
+      list.appendChild(li); panel.hidden = false; return;
+    }
+    hits.forEach(function(o){ list.appendChild(cardFor(o.it, o.k)); });
+    panel.hidden = false;
+  }
+  if(plSearchEl){
+    plSearchEl.addEventListener("input", function(){ clearTimeout(plSearchTimer); plSearchTimer = setTimeout(doSearchPlaces, 250); });
+    plClearBtn.addEventListener("click", function(){ plSearchEl.value = ""; plClearBtn.hidden = true; doSearchPlaces(); plSearchEl.focus(); });
   }
   var customHint = document.getElementById("customHint");
   catsEl.addEventListener("click", function(e){
