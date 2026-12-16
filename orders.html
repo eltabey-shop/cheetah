@@ -98,7 +98,8 @@ main{padding:22px 0 60px}
 <script>
 (function(){
   var KEY = "cheetah_orders_api";
-  var api = new URLSearchParams(location.search).get("api") || localStorage.getItem(KEY) || "";
+  var DEFAULT_API = "https://script.google.com/macros/s/AKfycbz2DVXXcUyNtTm9E7tqaLUg5ETse35dLoE1N1XAWzA6b8JNGLvo39FwsIuvGx_1TyJu/exec";
+  var api = new URLSearchParams(location.search).get("api") || localStorage.getItem(KEY) || DEFAULT_API;
   var demo = new URLSearchParams(location.search).get("demo") === "1";
   var orders = [], filter = "all", timer = null;
   var list = document.getElementById("list"), conn = document.getElementById("conn");
