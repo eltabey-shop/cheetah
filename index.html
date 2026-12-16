@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0B1017">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="شيتا">
 <title>شيتا CHEETAH | توصيل داخل المنصورة</title>
 <meta name="description" content="شيتا CHEETAH - شركة توصيل داخل المنصورة. توصيل سريع وآمن في جميع أنحاء المنصورة. اطلب الآن على واتساب أو اتصل: 01093391294.">
 <meta property="og:type" content="website">
@@ -865,6 +870,13 @@
   window.CHEETAH_ORDER = {openPlace: openPlace, openCart: openCart, cart: cart,
     clear: function(){ cart.items = []; save(); refresh(); }};
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
