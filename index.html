@@ -14,9 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css?v=20261216e">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"شيتا CHEETAH","description":"شركة توصيل داخل المنصورة - توصيل سريع وآمن في جميع أنحاء المنصورة.","slogan":"السرعة مش مجرد اسم!","telephone":"+201093391294","areaServed":{"@type":"City","name":"المنصورة"},"address":{"@type":"PostalAddress","addressLocality":"المنصورة","addressCountry":"EG"}}
 </script>
@@ -143,19 +141,6 @@
         <p style="margin-top:16px"><a class="btn btn-y btn-sm" href="#order">اطلب توصيل</a></p>
       </div>
     </div>
-    <div class="wrap map-block">
-      <div class="map-head">
-        <h3>موقعنا على الخريطة</h3>
-        <a class="btn btn-ghost btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query=Mansoura%2C%20Egypt" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-          افتح على خرائط جوجل
-        </a>
-      </div>
-      <div class="map-frame">
-        <iframe title="خريطة المنصورة على جوجل ماب" src="https://www.google.com/maps?q=Mansoura%2C%20Egypt&amp;z=12&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-      </div>
-      <p class="map-note">الخريطة بتوضّح المنصورة بشكل عام. العنوان التفصيلي بيتأكد معاك على واتساب قبل التوصيل.</p>
-    </div>
   </section>
 
   <section id="pickup" class="alt">
@@ -174,14 +159,10 @@
       </div>
       <div class="cats" id="cats" role="group" aria-label="أنواع الأماكن"><button class="cat" type="button" data-cat="restaurants" aria-pressed="false"><svg><use href="#i-food"/></svg><span>مطاعم</span></button><button class="cat" type="button" data-cat="grills" aria-pressed="false"><svg><use href="#i-flame"/></svg><span>مشويات</span></button><button class="cat" type="button" data-cat="cafes" aria-pressed="false"><svg><use href="#i-cafe"/></svg><span>كافيهات</span></button><button class="cat" type="button" data-cat="sweets" aria-pressed="false"><svg><use href="#i-cake"/></svg><span>حلويات</span></button><button class="cat" type="button" data-cat="pharmacy" aria-pressed="false"><svg><use href="#i-pharm"/></svg><span>صيدليات</span></button><button class="cat" type="button" data-cat="market" aria-pressed="false"><svg><use href="#i-cart"/></svg><span>سوبر ماركت</span></button>
         <button class="cat" type="button" data-cat="custom" aria-pressed="false"><svg><use href="#i-free"/></svg><span>طلب حر</span></button></div>
-      <p class="custom-hint" id="customHint" hidden>طلب حر: اكتب مكان الاستلام بنفسك في «من فين»، أو اضغط «حدد على الخريطة» جنبه — مش لازم تختار من القايمة.</p>
+      <p class="custom-hint" id="customHint" hidden>طلب حر: اكتب مكان الاستلام بنفسك في «من فين» — مش لازم تختار من القايمة.</p>
       <div class="places-panel" id="placesPanel" hidden>
         <div class="places-head">
           <h3 id="placesTitle">الأماكن</h3>
-          <a class="btn btn-ghost btn-sm" id="mapsAll" href="#" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-            شوف الكل على الخريطة
-          </a>
         </div>
         <ul class="places" id="places"></ul>
         <p class="places-note">دي أماكن حقيقية من دليل المنصورة. لو مكانك مش في القايمة، اكتبه بنفسك في «من فين».</p>
@@ -229,39 +210,23 @@
         <div class="place field" data-f="from_addr">
           <div class="place-head"><span class="chip chip-a">من فين</span><span class="place-hint">المحل أو المكان اللي هنستلم منه</span></div>
           <label class="sr" for="f-from">من فين؟</label>
-          <input id="f-from" name="from_addr" type="text" placeholder="مثال: مطعم ...، شارع الجيش" required>
-          <div class="geo-line">
-            <button class="geo-btn" type="button" data-map="from">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
-              اختار من الخريطة
-            </button>
-            <button class="geo-btn" type="button" data-geo="from">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-              موقعي الحالي
-            </button>
-            <span class="geo-status" data-status="from">اختياري</span>
-            <input type="hidden" name="from_loc" data-loc="from" value="">
-            <input type="hidden" name="from_type" id="f-from-type" value="">
+          <div class="addr-wrap">
+            <input id="f-from" name="from_addr" type="text" placeholder="مثال: ويليز، شارع الجمهورية" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug-from">
+            <ul class="addr-sug" id="sug-from" hidden></ul>
           </div>
+          <p class="geo-status" data-status="from">اكتب اسم المكان أو الشارع، واختار من الاقتراحات عشان نحسب المسافة.</p>
+          <input type="hidden" name="from_type" id="f-from-type" value="">
           <span class="err">اكتب مكان الاستلام.</span>
         </div>
 
         <div class="place field" data-f="to_addr">
           <div class="place-head"><span class="chip chip-b">تروح فين</span><span class="place-hint">عنوان التسليم للعميل</span></div>
           <label class="sr" for="f-to">تروح فين؟</label>
-          <input id="f-to" name="to_addr" type="text" placeholder="مثال: شارع الجمهورية، عمارة ٥" required>
-          <div class="geo-line">
-            <button class="geo-btn" type="button" data-map="to">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
-              اختار من الخريطة
-            </button>
-            <button class="geo-btn" type="button" data-geo="to">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-              موقعي الحالي
-            </button>
-            <span class="geo-status" data-status="to">اختياري</span>
-            <input type="hidden" name="to_loc" data-loc="to" value="">
+          <div class="addr-wrap">
+            <input id="f-to" name="to_addr" type="text" placeholder="مثال: شارع الجمهورية، عمارة ٥" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug-to">
+            <ul class="addr-sug" id="sug-to" hidden></ul>
           </div>
+          <p class="geo-status" data-status="to">اكتب الشارع أو العلامة المميزة، واختار من الاقتراحات.</p>
           <span class="err">اكتب عنوان التسليم.</span>
         </div>
 
@@ -269,13 +234,6 @@
           <label for="f-details">ملاحظات الطلب</label>
           <textarea id="f-details" name="details" placeholder="اختياري لو اخترت أصناف: مثال من غير بصل، الدور الرابع" required></textarea>
           <span class="err">اكتب ملاحظات الطلب أو اختار أصناف من السلة.</span>
-        </div>
-        <div class="est" id="est">
-          <div class="est-row"><span>المسافة التقريبية</span><b id="estKm">—</b></div>
-          <div class="est-row"><span>التكلفة التقديرية</span><b id="estPrice">—</b></div>
-          <p class="est-note" id="estMsg">لسه محتاجين مكان الاستلام وموقع التسليم على الخريطة.</p>
-          <input type="hidden" name="est_km" id="f-est-km" value="">
-          <input type="hidden" name="est_price" id="f-est-price" value="">
         </div>
         <div class="pay-box">
           <div class="pb-head">طريقة الدفع</div>
@@ -352,49 +310,11 @@
     if(t(d.get("from_loc"))) L.push("لوكيشن الاستلام: " + t(d.get("from_loc")));
     L.push("تروح فين (التسليم): " + t(d.get("to_addr")));
     if(t(d.get("to_loc"))) L.push("لوكيشن التسليم: " + t(d.get("to_loc")));
-    if(t(d.get("est_km"))) L.push("المسافة التقريبية: " + t(d.get("est_km")) + " كم");
-    if(t(d.get("est_price"))) L.push("التكلفة التقديرية: " + t(d.get("est_price")) + " جنيه (تقديري، بيتأكد على واتساب)");
     if(t(d.get("items_text"))) L.push("", t(d.get("items_text")));
     L.push("طريقة الدفع: " + (t(d.get("pay")) || "كاش عند الاستلام"));
     L.push("ملاحظات: " + (t(d.get("details")) || "—"));
     return L.join("\n");
   }
-  Array.prototype.forEach.call(form.querySelectorAll("[data-geo]"), function(btn){
-    var key = btn.dataset.geo;
-    var status = form.querySelector('[data-status="'+key+'"]');
-    var input = form.querySelector('[data-loc="'+key+'"]');
-    function set(state, text){
-      status.textContent = text;
-      status.className = "geo-status" + (state ? " " + state : "");
-      btn.classList.toggle("done", state === "ok");
-    }
-    btn.addEventListener("click", function(){
-      if(!navigator.geolocation){ set("err","المتصفح مش بيدعم تحديد الموقع. استخدم «اختار من الخريطة»."); return; }
-      btn.disabled = true; set("loading","بنجيب الموقع...");
-      navigator.geolocation.getCurrentPosition(function(pos){
-        var lat = pos.coords.latitude, lng = pos.coords.longitude;
-        input.value = "https://maps.google.com/?q=" + lat.toFixed(6) + "," + lng.toFixed(6);
-        btn.disabled = false; set("ok","تم تحديد الموقع ✓");
-        if(window.CHEETAH){
-          if(key === "to") window.CHEETAH.setDrop(lat, lng); else window.CHEETAH.setPickup(lat, lng);
-        }
-      }, function(err){
-        input.value = ""; btn.disabled = false;
-        var code = err && err.code;
-        if(code === 1) set("err","إذن الموقع مرفوض. استخدم «اختار من الخريطة» أو اكتب العنوان.");
-        else if(code === 3) set("err","الموقع خد وقت طويل. جرّب تاني أو استخدم «اختار من الخريطة».");
-        else set("err","مش قادرين نحدد موقعك دلوقتي. استخدم «اختار من الخريطة» أو اكتب العنوان.");
-        if(window.CHEETAH){
-          if(key === "to") window.CHEETAH.setDrop(null, null); else window.CHEETAH.setPickup(null, null);
-        }
-      }, {enableHighAccuracy:true, timeout:12000, maximumAge:0});
-    });
-  });
-  Array.prototype.forEach.call(form.querySelectorAll("[data-map]"), function(btn){
-    btn.addEventListener("click", function(){
-      if(window.CHEETAH) window.CHEETAH.openPicker(btn.dataset.map);
-    });
-  });
   form.addEventListener("submit", function(e){
     e.preventDefault();
     var bad = false;
@@ -417,9 +337,8 @@
         fetch(window.ORDER_API, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"},
           body: JSON.stringify({
             name: t(d0.get("name")), phone: t(d0.get("phone")),
-            from_addr: t(d0.get("from_addr")), from_type: t(d0.get("from_type")), from_loc: t(d0.get("from_loc")),
-            to_addr: t(d0.get("to_addr")), to_loc: t(d0.get("to_loc")),
-            km: t(d0.get("est_km")), price: t(d0.get("est_price")),
+            from_addr: t(d0.get("from_addr")), from_type: t(d0.get("from_type")),
+            to_addr: t(d0.get("to_addr")),
             pay: t(d0.get("pay")) || "كاش عند الاستلام",
             items: t(d0.get("items_text")),
             details: (t(d0.get("items_text"))
@@ -468,40 +387,6 @@
   </div>
 </div>
 
-<div class="modal" id="mapModal" hidden>
-  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
-    <div class="modal-head">
-      <h3 id="mapTitle">حدد المكان على الخريطة</h3>
-      <button class="modal-x" type="button" id="mapClose" aria-label="إغلاق">✕</button>
-    </div>
-    <p class="modal-hint">ابحث بالاسم أو بالشارع، أو حرّك الخريطة لحد ما الدبوس يبقى على المكان. العنوان بيتحدّث لوحده.</p>
-    <div class="map-search">
-      <div class="ms-wrap">
-        <svg class="ms-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-        <input id="mapSearch" type="search" placeholder="ابحث باسم مكان أو شارع في المنصورة" autocomplete="off" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mapResults">
-        <button class="ms-clear" type="button" id="mapClear" aria-label="مسح البحث" hidden>✕</button>
-      </div>
-      <ul class="map-results" id="mapResults" hidden></ul>
-    </div>
-    <div class="map-pick" id="mapPick">
-      <div id="pickMap"></div>
-      <div class="pin" id="mapPin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#FFC220" stroke="#151001" stroke-width="1.3"><path d="M12 22s7-6.1 7-11.5A7 7 0 1 0 5 10.5C5 15.9 12 22 12 22Z"/><circle cx="12" cy="10" r="2.6" fill="#fff" stroke="none"/></svg></div>
-      <button class="map-loc" type="button" id="mapLoc" aria-label="روح لموقعي الحالي">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6"/><circle cx="12" cy="12" r="7.2"/></svg>
-        <span>موقعي</span>
-      </button>
-      <div class="map-zoom">
-        <button type="button" id="mapZoomIn" aria-label="تكبير">+</button>
-        <button type="button" id="mapZoomOut" aria-label="تصغير">−</button>
-      </div>
-    </div>
-    <p class="map-addr" id="mapAddr" aria-live="polite">بنجهّز الخريطة...</p>
-    <div class="modal-acts">
-      <button class="btn btn-y" type="button" id="mapConfirm">تأكيد المكان</button>
-      <button class="btn btn-ghost" type="button" id="mapCancel">إلغاء</button>
-    </div>
-  </div>
-</div>
 <script id="placesData" type="application/json">{"restaurants": {"label": "مطاعم", "maps": "مطاعم المنصورة", "items": [{"n": "ويليز", "a": "المنصورة", "lat": 31.0459431, "lng": 31.3647562}, {"n": "هولمز", "a": "المنصورة", "lat": 31.0457777, "lng": 31.3606996}, {"n": "بريد آند بتر", "a": "المنصورة", "lat": 31.0362242, "lng": 31.3949404}, {"n": "جريلو", "a": "المنصورة", "lat": 31.038101, "lng": 31.3665313}, {"n": "دومينوز بيتزا", "a": "المنصورة", "lat": 31.0456921, "lng": 31.3553759}, {"n": "بيتزا هت", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0456279, "lng": 31.3590671}, {"n": "ماكدونالدز", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0455513, "lng": 31.3590979}, {"n": "مؤمن", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0456912, "lng": 31.3558105}, {"n": "كوك دور", "a": "حارة ذكر الله، كفر البدماص", "lat": 31.0492265, "lng": 31.3964733}, {"n": "بافلو برجر (الجمهورية)", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0457202, "lng": 31.3540727}, {"n": "كنتاكي KFC", "a": "شارع جيهان السادات، اول ميت طلخا", "lat": 31.0357151, "lng": 31.3588331}, {"n": "بافلو برجر (جيهان)", "a": "1R، شارع جيهان السادات", "lat": 31.0345896, "lng": 31.3583248}, {"n": "كشري زيزو", "a": "شارع الجمهورية، رابع النجار", "lat": 31.0471209, "lng": 31.3804884}, {"n": "كشري الحجاز", "a": "شارع جيهان السادات، اول ميت طلخا", "lat": 31.040808, "lng": 31.3641445}, {"n": "فطاطري الدمياطي", "a": "شارع المدينه المنورة، ثان الحوار", "lat": 31.0328027, "lng": 31.3700662}, {"n": "مطاعم البغل", "a": "شارع الجلاء، اول ميت طلخا", "lat": 31.0408239, "lng": 31.3651274}, {"n": "الخان", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0457651, "lng": 31.3552559}, {"n": "كاتشب", "a": "شارع الخلفاء الراشدين، اول ميت طلخا", "lat": 31.0378736, "lng": 31.3616146}, {"n": "تشيكس", "a": "شارع جيهان السادات، اول ميت طلخا", "lat": 31.0376865, "lng": 31.3614969}, {"n": "الديوان", "a": "طريق المشايه السفلى، اول ميت طلخا", "lat": 31.0477973, "lng": 31.3720072}, {"n": "تكا", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0456041, "lng": 31.3589932}, {"n": "فرنش فرايز", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0456306, "lng": 31.3535918}, {"n": "البارون", "a": "شارع بوابه الجامعه، اول ميت طلخا", "lat": 31.0456463, "lng": 31.3574865}, {"n": "كابوريا", "a": "شارع الجيش، كفر البدماص", "lat": 31.0318918, "lng": 31.3947178}, {"n": "الشيف يسري", "a": "شارع الجيش، سندوب وكفر المناصرة", "lat": 31.0312397, "lng": 31.3939923}, {"n": "لافا", "a": "شارع جيهان السادات، اول ميت طلخا", "lat": 31.0376127, "lng": 31.3613307}, {"n": "أهل الشام", "a": "شارع الخلفاء الراشدين، اول ميت طلخا", "lat": 31.0375386, "lng": 31.3619922}, {"n": "النخيل", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0450293, "lng": 31.3496061}, {"n": "المحمدي", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0456802, "lng": 31.3539384}, {"n": "علاء الدين", "a": "طريق المشايه السفلى، اول ميت طلخا", "lat": 31.045905, "lng": 31.3597573}, {"n": "فاتوما", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0449313, "lng": 31.3681485}, {"n": "إستاكوزا", "a": "شارع قناه السويس، المنصورية", "lat": 31.0515863, "lng": 31.4008669}, {"n": "بانادورا", "a": "شارع على مبارك، المنصورية", "lat": 31.0515678, "lng": 31.4007622}, {"n": "الحارس", "a": "شارع الثورة، سادس الحسنيه", "lat": 31.0449703, "lng": 31.3876534}, {"n": "الصباحي", "a": "حارة ذكر الله، كفر البدماص", "lat": 31.0491869, "lng": 31.3963439}, {"n": "زيزو", "a": "شارع كامل ليله، مدينه طلخا", "lat": 31.0500135, "lng": 31.3804916}, {"n": "ولعتين", "a": "حارة الطوخى، اول ميت طلخا", "lat": 31.0467131, "lng": 31.3728597}, {"n": "المالكي", "a": "شارع محمد الطوخى، اول ميت طلخا", "lat": 31.0376075, "lng": 31.3622252}, {"n": "بيتزا هت (سندوب)", "a": "شارع خلف جامعه الأزهر، سندوب وكفر المناصرة", "lat": 31.0314551, "lng": 31.3930155}, {"n": "كابتشينو", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0457044, "lng": 31.3560816}]}, "grills": {"label": "مشويات", "maps": "مشويات المنصورة", "items": [{"n": "ماهر نصير", "a": "استاد المنصورة، ش قناة السويس", "lat": 31.0384499, "lng": 31.3621305}, {"n": "الشرقاوي", "a": "ش أحمد ماهر، تقاطع العبور", "lat": 31.0280809, "lng": 31.3611804}, {"n": "رمضان الكبابجي", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0468371, "lng": 31.3731072}]}, "cafes": {"label": "كافيهات", "maps": "كافيهات المنصورة", "items": [{"n": "ستريو", "a": "ش الجمهورية، أمام جامعة المنصورة", "lat": 31.0458093, "lng": 31.3617815}, {"n": "دافنشي", "a": "حي الجامعة، أمام توكيل سكودا", "lat": 31.0343193, "lng": 31.3586387}, {"n": "ديبو كافيه", "a": "ش جيهان، حي الجامعة", "lat": 31.0457002, "lng": 31.4031882}, {"n": "Coffee & Vibes", "a": "المنصورة", "lat": 31.0413671, "lng": 31.3644158}, {"n": "بينشي", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0456516, "lng": 31.3573078}, {"n": "سبيكترا", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0456701, "lng": 31.3570768}, {"n": "جاردينو كافيه", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0457308, "lng": 31.3560046}, {"n": "بيراميزا", "a": "طريق المشايه السفلى، اول ميت طلخا", "lat": 31.0462618, "lng": 31.3528641}, {"n": "بن الغالي", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0451989, "lng": 31.3531117}, {"n": "أوبا", "a": "طريق المشايه السفلى، اول ميت طلخا", "lat": 31.0454804, "lng": 31.3507687}, {"n": "كوفي شوب كومباني", "a": "طريق المشايه السفلى، اول ميت طلخا", "lat": 31.0454683, "lng": 31.3504648}, {"n": "مانهاتن", "a": "طريق المشايه السفلى، اول ميت طلخا", "lat": 31.0454099, "lng": 31.350138}, {"n": "كافيه عاطف", "a": "شارع سامية الجمل، اول ميت طلخا", "lat": 31.0318568, "lng": 31.3645324}, {"n": "كافيه أندريا", "a": "شارع الجمهورية، ثالث ريحان", "lat": 31.0473273, "lng": 31.37797}, {"n": "مقهى البتراوي", "a": "شارع محمد فريد، خامس صيام", "lat": 31.0465919, "lng": 31.3879794}, {"n": "كوفي شوب الحرافيش", "a": "شارع الجلاء، اول ميت طلخا", "lat": 31.040581, "lng": 31.3653831}, {"n": "إيفانو", "a": "شارع القريه الاوليمبيه، اول ميت طلخا", "lat": 31.0394333, "lng": 31.3533456}, {"n": "هيللو", "a": "شارع الجلاء، اول ميت طلخا", "lat": 31.0401745, "lng": 31.3675446}]}, "sweets": {"label": "حلويات", "maps": "حلويات المنصورة", "items": [{"n": "كريز", "a": "المشاية السفلية، أمام بيبو لاند", "lat": 31.0459888, "lng": 31.3631365}, {"n": "أبو يوسف للحلويات", "a": "ش سيدي عبد القادر من بورسعيد", "lat": 31.0438814, "lng": 31.3816143}, {"n": "كنافة وبسبوسة", "a": "ش الجيش / عبد السلام عارف", "lat": 31.0390601, "lng": 31.3950569}, {"n": "عبد الرحيم قويدر", "a": "6 ش المشاية", "lat": 31.0505444, "lng": 31.399614}, {"n": "ميتشو", "a": "شارع الصالح ايوب، ثالث ريحان", "lat": 31.046862, "lng": 31.3779072}]}, "pharmacy": {"label": "صيدليات", "maps": "صيدليات المنصورة", "items": [{"n": "صيدليات العزبي - المشاية", "a": "ش حسني مبارك، المشاية السفلية", "lat": 31.0446735, "lng": 31.3655276}, {"n": "صيدليات العزبي - قناة السويس", "a": "ش قناة السويس", "lat": 31.04995, "lng": 31.39763}, {"n": "صيدليات العزبي - الجمهورية", "a": "ش الجمهورية", "lat": 31.0481052, "lng": 31.3734583}, {"n": "صيدليات الطرشوبي - الجيش", "a": "أمام المحطة الدولية", "lat": 31.035223, "lng": 31.3584003}, {"n": "صيدليات رشدي", "a": "20 ش حسين بيك، الحسينية", "lat": 31.0455214, "lng": 31.3845042}, {"n": "صيدلية الطرشوبي (الجيش)", "a": "شارع الجيش، سندوب وكفر المناصرة", "lat": 31.0311184, "lng": 31.3939923}, {"n": "صيدليات العزبي (الشافعي)", "a": "شارع الإمام الشافعى، اول ميت طلخا", "lat": 31.0459674, "lng": 31.3646958}, {"n": "صيدلية سراج الدين", "a": "62، شارع الجمهورية", "lat": 31.0452583, "lng": 31.3614796}, {"n": "صيدلية وادي النيل", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0454959, "lng": 31.3596525}, {"n": "صيدلية الطرشوبي (جيهان)", "a": "شارع جيهان السادات، اول ميت طلخا", "lat": 31.0446653, "lng": 31.3654942}, {"n": "صيدلية البسطويسي", "a": "شارع محمد بيك فتحي، اول ميت طلخا", "lat": 31.0456824, "lng": 31.3712134}, {"n": "صيدلية خليفة", "a": "طريق المشايه السفلى، اول ميت طلخا", "lat": 31.0454912, "lng": 31.352252}, {"n": "صيدلية سالي", "a": "ميدان المحطة، خامس صيام", "lat": 31.0457192, "lng": 31.3877986}, {"n": "صيدلية د. حمدي", "a": "شارع الثورة، رابع النجار", "lat": 31.0458166, "lng": 31.3831573}]}, "market": {"label": "سوبر ماركت", "maps": "سوبر ماركت المنصورة", "items": [{"n": "خير زمان", "a": "ش قناة السويس، برج النور", "lat": 31.0622725, "lng": 31.4025948}, {"n": "أولاد رجب - الجيش", "a": "ش الجيش، أمام الاستاد", "lat": 31.0359977, "lng": 31.3941834}, {"n": "أولاد رجب - قناة السويس", "a": "22 ش قناة السويس", "lat": 31.0371259, "lng": 31.3724234}, {"n": "مترو", "a": "شارع سعد زغلول، قولنجيل", "lat": 31.0610933, "lng": 31.4018366}, {"n": "سوبر ماركت الصعيدي", "a": "شارع الإمام محمد عبده، قولنجيل", "lat": 31.055853, "lng": 31.4029743}, {"n": "وكالة المنصورة", "a": "شارع قناه السويس، المنصورية", "lat": 31.0519373, "lng": 31.4012305}, {"n": "فتح الله جملة ماركت", "a": "شارع الجمهورية، ثان الحوار", "lat": 31.0472254, "lng": 31.3759253}, {"n": "الصالح أيوب", "a": "شارع الصالح ايوب، ثالث ريحان", "lat": 31.0468708, "lng": 31.378109}, {"n": "مترو ماركت (الجمهورية)", "a": "شارع الجمهورية، اول ميت طلخا", "lat": 31.0451939, "lng": 31.3527699}, {"n": "الشرقاوي", "a": "شارع الثورة، رابع النجار", "lat": 31.0459717, "lng": 31.382838}, {"n": "المحلاوي", "a": "شارع 25، رابع النجار", "lat": 31.0458706, "lng": 31.3834258}, {"n": "أسواق المنى", "a": "شارع العيسوي، سابع البحر الصغير", "lat": 31.0353739, "lng": 31.3900771}, {"n": "ماركت كارفور", "a": "شارع خلف جامعه الأزهر، سندوب وكفر المناصرة", "lat": 31.0312822, "lng": 31.3933057}, {"n": "عوض الله ماركت", "a": "شارع الرحمه، سندوب وكفر المناصرة", "lat": 31.0274405, "lng": 31.3721349}]}}</script>
 <script>
 (function(){
@@ -511,114 +396,13 @@
   var panel = document.getElementById("placesPanel");
   var title = document.getElementById("placesTitle");
   var list = document.getElementById("places");
-  var mapsAll = document.getElementById("mapsAll");
   var fromInput = document.getElementById("f-from");
   var typeInput = document.getElementById("f-from-type");
   var current = null;
-  /* ===== إعدادات مؤقتة (config) — سعر الكيلو بيتغير من هنا بس =====
-     الأرقام دي مؤقتة لحد ما صاحب الشركة يبعت الأسعار الرسمية. */
-  var PRICING = { perKm: 10, currency: "جنيه" };
   /* لينك Apps Script Web App بتاع شاشة الطلبات. فاضي = الطلبات بتروح واتساب بس. */
   window.ORDER_API = "https://script.google.com/macros/s/AKfycbz2DVXXcUyNtTm9E7tqaLUg5ETse35dLoE1N1XAWzA6b8JNGLvo39FwsIuvGx_1TyJu/exec";
-  var pickup = null, drop = null;
-  function haversine(a, b){
-    var R = 6371, dLat = (b.lat - a.lat) * Math.PI/180, dLng = (b.lng - a.lng) * Math.PI/180;
-    var la1 = a.lat * Math.PI/180, la2 = b.lat * Math.PI/180;
-    var h = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(la1)*Math.cos(la2)*Math.sin(dLng/2)*Math.sin(dLng/2);
-    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
-  }
-  var est = document.getElementById("est"), estMsg = document.getElementById("estMsg");
-  var estKm = document.getElementById("estKm"), estPrice = document.getElementById("estPrice");
-  var hKm = document.getElementById("f-est-km"), hPrice = document.getElementById("f-est-price");
-  var fromEl = document.getElementById("f-from"), toEl = document.getElementById("f-to");
-  var fromLabel = "", toLabel = "";
-  function fmt(n){ return (Math.round(n * 10) / 10).toFixed(1); }
-  function statusEl(key){ return form.querySelector('[data-status="'+key+'"]'); }
-  function setStatus(key, state, text){
-    var el = statusEl(key); if(!el) return;
-    el.textContent = text; el.className = "geo-status" + (state ? " " + state : "");
-    var b = form.querySelector('[data-geo="'+key+'"]');
-    if(b) b.classList.toggle("done", state === "ok");
-  }
-  var lastPairKey = "", roadKm = null, distSeq = 0;
-  function renderDist(km, mode){
-    var price = Math.round(km * PRICING.perKm);
-    estKm.textContent = fmt(km) + " كم";
-    estPrice.textContent = price + " " + PRICING.currency;
-    hKm.value = fmt(km); hPrice.value = String(price);
-    estMsg.className = "est-note";
-    if(km < 0.05){ estMsg.textContent = "المكانين تقريبًا في نفس النقطة، فالمسافة صفر."; return; }
-    estMsg.textContent = mode === "pending"
-      ? "بنجيب مسافة الطريق بالسواقة..."
-      : (mode === "road"
-        ? "المسافة دي مسافة الطريق التقديرية بالسواقة، والسعر تقديري بيتأكد على واتساب."
-        : "خدمة مسافة الطريق مش متاحة دلوقتي، فالمسافة دي خط مستقيم تقريبية والسعر تقديري.");
-  }
-  function roadDistance(a, b, cb){
-    var seq = ++distSeq;
-    var url = "https://router.project-osrm.org/route/v1/driving/" + a.lng + "," + a.lat + ";" + b.lng + "," + b.lat + "?overview=false";
-    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 5000);
-    fetch(url, ctrl ? {signal: ctrl.signal} : {})
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        clearTimeout(timer);
-        if(seq !== distSeq) return;
-        var m = d && d.routes && d.routes[0] && d.routes[0].distance;
-        cb(m ? m / 1000 : null);
-      })
-      .catch(function(){ clearTimeout(timer); if(seq === distSeq) cb(null); });
-  }
-  function recompute(){
-    var miss = [];
-    if(!pickup) miss.push("مكان الاستلام");
-    if(!drop) miss.push("موقع التسليم");
-    if(miss.length){
-      estKm.textContent = "—"; estPrice.textContent = "—";
-      estMsg.className = "est-note warn";
-      estMsg.textContent = "المسافة لسه مش محسوبة: محتاجين " + miss.join(" و ") + " على الخريطة. اضغط «اختار من الخريطة» جنب الخانة.";
-      hKm.value = ""; hPrice.value = "";
-      lastPairKey = ""; roadKm = null;
-      return;
-    }
-    var key = pickup.lat + "," + pickup.lng + "|" + drop.lat + "," + drop.lng;
-    var straight = haversine(pickup, drop);
-    if(key === lastPairKey && roadKm !== null){
-      renderDist(roadKm, "road");
-      return;
-    }
-    if(key !== lastPairKey){
-      lastPairKey = key; roadKm = null;
-      renderDist(straight, "pending");
-      roadDistance(pickup, drop, function(km){
-        if(key !== lastPairKey) return;
-        if(km === null){ renderDist(straight, "straight"); return; }
-        roadKm = km;
-        renderDist(km, "road");
-      });
-      return;
-    }
-    renderDist(straight, "pending");
-  }
-  function showEst(){ if(pickup && drop){ setTimeout(function(){ est.scrollIntoView({behavior:"smooth", block:"center"}); }, 260); } }
-  window.CHEETAH = {
-    setPickup: function(lat, lng){ pickup = (lat === null) ? null : {lat:+lat, lng:+lng}; fromLabel = fromEl.value; recompute(); showEst(); },
-    setDrop: function(lat, lng){ drop = (lat === null) ? null : {lat:+lat, lng:+lng}; toLabel = toEl.value; recompute(); showEst(); },
-    setPickupStatus: function(state, text){ setStatus("from", state, text); },
-    setDropStatus: function(state, text){ setStatus("to", state, text); },
-    openPicker: function(target){ openPicker(target); },
-    recompute: recompute
-  };
 
-  /* ===== منتقي الموقع على الخريطة (Leaflet + OSM: GPS، اقتراحات، reverse geocode) ===== */
-  var modal = document.getElementById("mapModal");
-  var mapAddr = document.getElementById("mapAddr");
-  var mapPin = document.getElementById("mapPin");
-  var pick = { target: null, map: null, addr: "", revSeq: 0, revTimer: null, moving: false, farNote: "" };
-  var MANSOURA_C = {lat: 31.0409, lng: 31.3785};
-  var MANSOURA_BOX = "31.28,30.98,31.50,31.12";
-
-  /* طابور Nominatim: طلب واحد كل 1.1 ثانية + كاش، عشان الخدمة مايتحجبش */
+  /* ===== اقتراحات العناوين (من غير خريطة) ===== */
   var NOMI = { last: 0, q: Promise.resolve() };
   function nomiGet(url){
     var run = function(){
@@ -631,96 +415,11 @@
     NOMI.q = NOMI.q.then(run, run);
     return NOMI.q;
   }
-  var revCache = {}, revKeys = [], searchCache = {}, searchKeys = [];
-  function cacheSet(cache, keys, key, val, max){
-    if(!(key in cache)) keys.push(key);
-    cache[key] = val;
-    while(keys.length > max){ delete cache[keys.shift()]; }
-  }
-  function setAddr(text, cls){
-    mapAddr.className = "map-addr" + (cls ? " " + cls : "");
-    mapAddr.textContent = text + (pick.farNote ? " · " + pick.farNote : "");
-  }
-
-  function ensureLeaflet(cb){
-    if(window.L) return cb();
-    var sc = document.createElement("script");
-    sc.src = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
-    sc.onload = cb; sc.onerror = function(){ cb(); };
-    document.head.appendChild(sc);
-  }
-  function openPicker(target){
-    pick.target = target;
-    pick.farNote = "";
-    modal.hidden = false;
-    searchEl.value = ""; clearEl.hidden = true;
-    setOpen(false); resultsEl.innerHTML = "";
-    return ensureLeaflet(function(){ initPicker(target); });
-  }
-  function initPicker(target){
-    var start = (target === "from" ? pickup : drop) || MANSOURA_C;
-    setAddr("بنجهّز الخريطة...");
-    if(!window.L){
-      setAddr("الخريطة مش متحملة عندك (الإنترنت أو مانع الإعلانات). جرب تحدّث الصفحة أو استخدم «موقعي».", "warn");
-      return;
-    }
-    if(!pick.map){
-      pick.map = L.map("pickMap", {zoomControl: false, attributionControl: true, tap: false}).setView([start.lat, start.lng], 16);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19, detectRetina: true,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-      }).addTo(pick.map);
-      pick.map.on("movestart", function(){ pick.moving = true; mapPin.classList.add("moving"); });
-      pick.map.on("move", function(){ if(!pick.moving){ pick.moving = true; mapPin.classList.add("moving"); } });
-      pick.map.on("moveend", function(){ pick.moving = false; mapPin.classList.remove("moving"); scheduleReverse(); });
-    } else {
-      pick.map.setView([start.lat, start.lng], 16);
-    }
-    setTimeout(function(){ if(pick.map) pick.map.invalidateSize(); scheduleReverse(); }, 220);
-  }
-  function closePicker(){ modal.hidden = true; clearTimeout(pick.revTimer); }
-  function scheduleReverse(){
-    clearTimeout(pick.revTimer);
-    pick.revTimer = setTimeout(reverseGeocode, 550);
-  }
-  function reverseGeocode(){
-    if(!pick.map) return;
-    var c = pick.map.getCenter(), seq = ++pick.revSeq;
-    var key = c.lat.toFixed(4) + "," + c.lng.toFixed(4);
-    var show = function(txt, addr, cls){
-      if(seq !== pick.revSeq) return;
-      pick.addr = addr;
-      setAddr(txt, cls);
-    };
-    if(revCache[key]){ show("العنوان التقريبي: " + revCache[key], revCache[key]); return; }
-    setAddr("بنجيب العنوان...", "busy");
-    var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ar&zoom=18&addressdetails=1&lat="
-      + c.lat.toFixed(6) + "&lon=" + c.lng.toFixed(6);
-    nomiGet(url).then(function(d){
-      var a = "";
-      if(d && d.address){
-        var ad = d.address;
-        a = [ad.road || ad.pedestrian || ad.neighbourhood, ad.suburb || ad.city_district, ad.city || ad.town || ad.village || "المنصورة"]
-          .filter(Boolean).join(", ");
-      }
-      if(!a && d && d.display_name) a = String(d.display_name).split(",").slice(0, 3).join(",").trim();
-      if(a) cacheSet(revCache, revKeys, key, a, 200);
-      show(a ? ("العنوان التقريبي: " + a) : "مفيش عنوان معروف للنقطة دي، بس الإحداثيات هتتسجل عادي.", a, a ? "" : "warn");
-    }).catch(function(){
-      show("مش قادرين نجيب العنوان دلوقتي، بس الإحداثيات هتتسجل عادي.", "", "warn");
-    });
-  }
-
-  /* ===== البحث بالاقتراحات ===== */
-  var searchEl = document.getElementById("mapSearch");
-  var resultsEl = document.getElementById("mapResults");
-  var clearEl = document.getElementById("mapClear");
-  var searchTimer = null, searchSeq = 0, sugIdx = -1;
+  var sugCache = {}, sugKeys = [];
+  var MANSOURA_BOX = "31.28,30.98,31.50,31.12";
   var LOCAL = [];
   Object.keys(DATA).forEach(function(k){
-    (DATA[k].items || []).forEach(function(it){
-      if(it && it.lat && it.lng) LOCAL.push({n: it.n, a: it.a || "المنصورة", lat: it.lat, lng: it.lng});
-    });
+    (DATA[k].items || []).forEach(function(it){ if(it.lat && it.lng) LOCAL.push({n: it.n, a: it.a || "المنصورة", lat: it.lat, lng: it.lng}); });
   });
   function norm(s){
     return String(s || "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
@@ -730,161 +429,96 @@
     var nq = norm(q), out = [];
     if(nq.length < 2) return out;
     LOCAL.forEach(function(it){
-      var name = norm(it.n), hay = name + " " + norm(it.a);
-      if(hay.indexOf(nq) > -1) out.push({r: name.indexOf(nq) === 0 ? 0 : 1, it: it});
+      var nm = norm(it.n), hay = nm + " " + norm(it.a);
+      if(hay.indexOf(nq) > -1) out.push({r: nm.indexOf(nq) === 0 ? 0 : 1, it: it});
     });
     out.sort(function(a, b){ return a.r - b.r; });
-    return out.slice(0, 4).map(function(x){ return x.it; });
+    return out.slice(0, 5).map(function(x){ return x.it; });
   }
-  function setOpen(open){
-    resultsEl.hidden = !open;
-    searchEl.setAttribute("aria-expanded", open ? "true" : "false");
-    if(!open) sugIdx = -1;
-  }
-  function makeRow(name, addr, kind, onClick){
-    var li = document.createElement("li");
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "res-btn";
-    b.innerHTML = '<span class="ri"></span><span class="rt"><span class="rn"></span><span class="ra"></span></span>';
-    b.querySelector(".ri").textContent = kind === "local" ? "📍" : "🔎";
-    b.querySelector(".rn").textContent = name;
-    b.querySelector(".ra").textContent = addr;
-    b.addEventListener("click", onClick);
-    li.appendChild(b);
-    return li;
-  }
-  function goTo(lat, lng, zoom){
-    if(!pick.map) return;
-    pick.map.setView([+lat, +lng], zoom || 17);
-    setOpen(false); searchEl.blur();
-  }
-  function doSearch(){
-    var q = (searchEl.value || "").trim();
-    sugIdx = -1;
-    if(q.length < 2){ setOpen(false); resultsEl.innerHTML = ""; return; }
-    var locals = localMatches(q), seq = ++searchSeq;
-    resultsEl.innerHTML = "";
-    locals.forEach(function(it){
-      resultsEl.appendChild(makeRow(it.n, it.a, "local", function(){ goTo(it.lat, it.lng, 17); }));
-    });
-    var loadLi = document.createElement("li");
-    loadLi.className = "res-load"; loadLi.textContent = "بندوّر في عناوين المنصورة...";
-    resultsEl.appendChild(loadLi);
-    setOpen(true);
-    var render = function(rows){
-      if(seq !== searchSeq) return;
-      var l = resultsEl.querySelector(".res-load"); if(l) l.remove();
-      if(!rows || !rows.length){
-        if(!locals.length){
-          var li0 = document.createElement("li");
-          li0.className = "no-res";
-          li0.textContent = "مفيش نتايج بالاسم ده. جرّب اسم تاني أو حرّك الخريطة.";
-          resultsEl.appendChild(li0);
-        }
-        return;
-      }
-      rows.forEach(function(r){
+  function attachAddr(key){
+    var input = document.getElementById(key === "from" ? "f-from" : "f-to");
+    var ul = document.getElementById("sug-" + key);
+    var timer = null, seq = 0, idx = -1;
+    function close(){ ul.hidden = true; ul.innerHTML = ""; idx = -1; input.setAttribute("aria-expanded", "false"); }
+    function open(){ ul.hidden = false; input.setAttribute("aria-expanded", "true"); }
+    function choose(it){
+      input.value = it.n + (it.a ? " - " + it.a : "");
+      setStatus(key, "ok", "تم اختيار المكان ✓");
+      input.closest(".field").classList.remove("bad");
+      close();
+    }
+    function row(name, addr, kind, onClick){
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "res-btn";
+      b.innerHTML = '<span class="ri"></span><span class="rt"><span class="rn"></span><span class="ra"></span></span>';
+      b.querySelector(".ri").textContent = kind === "local" ? "📍" : "🔎";
+      b.querySelector(".rn").textContent = name;
+      b.querySelector(".ra").textContent = addr;
+      b.addEventListener("click", onClick);
+      li.appendChild(b);
+      return li;
+    }
+    function render(locals, remotes){
+      ul.innerHTML = "";
+      locals.forEach(function(it){ ul.appendChild(row(it.n, it.a, "local", function(){ choose(it); })); });
+      (remotes || []).forEach(function(r){
         var nm = r.name || (r.display_name || "").split(",")[0] || "مكان";
-        resultsEl.appendChild(makeRow(nm, r.display_name || "", "remote", function(){ goTo(r.lat, r.lon, 17); }));
+        var ar = (r.display_name || "").split(",").slice(1, 3).join("، ");
+        ul.appendChild(row(nm, r.display_name || "", "remote", function(){
+          choose({n: nm, a: ar, lat: r.lat, lng: r.lon});
+        }));
       });
-    };
-    var key = norm(q);
-    if(searchCache[key]){ render(searchCache[key]); return; }
-    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ar&limit=6&bounded=1&viewbox="
-      + MANSOURA_BOX + "&q=" + encodeURIComponent(q);
-    nomiGet(url).then(function(rows){
-      if(seq === searchSeq) cacheSet(searchCache, searchKeys, key, rows || [], 40);
-      render(rows);
-    }).catch(function(){
-      if(seq !== searchSeq) return;
-      var l = resultsEl.querySelector(".res-load"); if(l) l.remove();
-      if(!locals.length){
+      if(!ul.children.length){
         var li = document.createElement("li");
         li.className = "no-res";
-        li.textContent = "البحث مش متاح دلوقتي، حرّك الخريطة يدويًا.";
-        resultsEl.appendChild(li);
+        li.textContent = "مفيش اقتراحات بالاسم ده. كمّل العنوان بالتفصيل، والسعر هيتأكد على واتساب.";
+        ul.appendChild(li);
       }
-    });
-  }
-  searchEl.addEventListener("input", function(){
-    clearEl.hidden = !searchEl.value;
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(doSearch, 320);
-  });
-  searchEl.addEventListener("keydown", function(e){
-    var btns = resultsEl.querySelectorAll(".res-btn");
-    if(e.key === "ArrowDown" || e.key === "ArrowUp"){
-      if(!btns.length) return;
-      e.preventDefault();
-      sugIdx = e.key === "ArrowDown" ? Math.min(btns.length - 1, sugIdx + 1) : Math.max(0, sugIdx - 1);
-      Array.prototype.forEach.call(btns, function(b, i){ b.classList.toggle("act", i === sugIdx); });
-      btns[sugIdx].scrollIntoView({block: "nearest"});
-    } else if(e.key === "Enter"){
-      e.preventDefault();
-      if(sugIdx >= 0 && btns[sugIdx]){ btns[sugIdx].click(); return; }
-      clearTimeout(searchTimer); doSearch();
-    } else if(e.key === "Escape"){
-      setOpen(false);
+      open();
     }
-  });
-  clearEl.addEventListener("click", function(){
-    searchEl.value = ""; clearEl.hidden = true;
-    resultsEl.innerHTML = ""; setOpen(false); searchEl.focus();
-  });
+    function run(){
+      var q = (input.value || "").trim();
+      idx = -1;
+      if(q.length < 2){ close(); return; }
+      var locals = localMatches(q), s = ++seq;
+      render(locals, null);
+      var loadLi = document.createElement("li");
+      loadLi.className = "res-load"; loadLi.textContent = "بندوّر على عناوين قريبة...";
+      ul.appendChild(loadLi);
+      var k = norm(q);
+      var done = function(rows){ if(s === seq) render(locals, rows || []); };
+      if(sugCache[k]){ done(sugCache[k]); return; }
+      nomiGet("https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ar&limit=6&bounded=1&viewbox=" + MANSOURA_BOX + "&q=" + encodeURIComponent(q))
+        .then(function(rows){
+          if(s === seq){
+            sugCache[k] = rows || []; sugKeys.push(k);
+            while(sugKeys.length > 60) delete sugCache[sugKeys.shift()];
+          }
+          done(rows);
+        })
+        .catch(function(){ done([]); });
+    }
+    input.addEventListener("input", function(){
+      clearTimeout(timer);
+      timer = setTimeout(run, 350);
+    });
+    input.addEventListener("keydown", function(e){
+      var btns = ul.querySelectorAll(".res-btn");
+      if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+        if(!btns.length) return;
+        e.preventDefault();
+        idx = e.key === "ArrowDown" ? Math.min(btns.length - 1, idx + 1) : Math.max(0, idx - 1);
+        Array.prototype.forEach.call(btns, function(b, i){ b.classList.toggle("act", i === idx); });
+        btns[idx].scrollIntoView({block: "nearest"});
+      } else if(e.key === "Enter"){
+        if(idx >= 0 && btns[idx]){ e.preventDefault(); btns[idx].click(); }
+      } else if(e.key === "Escape"){ close(); }
+    });
+    input.addEventListener("blur", function(){ setTimeout(close, 180); });
+  }
 
-  /* ===== موقعي الحالي ===== */
-  var locBtn = document.getElementById("mapLoc");
-  locBtn.addEventListener("click", function(){
-    if(!navigator.geolocation){ setAddr("المتصفح مش بيدعم تحديد الموقع. حرّك الخريطة أو ابحث.", "warn"); return; }
-    if(!pick.map) return;
-    locBtn.disabled = true; locBtn.classList.add("busy");
-    setAddr("بنجيب موقعك الحالي...", "busy");
-    navigator.geolocation.getCurrentPosition(function(pos){
-      locBtn.disabled = false; locBtn.classList.remove("busy");
-      var lat = pos.coords.latitude, lng = pos.coords.longitude;
-      var far = haversine(MANSOURA_C, {lat: lat, lng: lng});
-      pick.farNote = far > 40 ? ("موقعك بعيد عن المنصورة بحوالي " + Math.round(far) + " كم، والتوصيل داخل المنصورة بس") : "";
-      pick.map.setView([lat, lng], 17);
-      if(pick.farNote) setAddr("اتنقلنا لموقعك الحالي.", "warn");
-    }, function(err){
-      locBtn.disabled = false; locBtn.classList.remove("busy");
-      setAddr(err && err.code === 1
-        ? "محتاجين إذن الموقع من المتصفح. اقبل الإذن وجرّب تاني، أو حرّك الخريطة بنفسك."
-        : "مش قادرين نحدد موقعك دلوقتي. حرّك الخريطة أو ابحث بالاسم.", "warn");
-    }, {enableHighAccuracy: true, timeout: 9000, maximumAge: 30000});
-  });
-
-  /* ===== زووم ===== */
-  document.getElementById("mapZoomIn").addEventListener("click", function(){ if(pick.map) pick.map.zoomIn(1); });
-  document.getElementById("mapZoomOut").addEventListener("click", function(){ if(pick.map) pick.map.zoomOut(1); });
-
-  document.getElementById("mapClose").addEventListener("click", closePicker);
-  document.getElementById("mapCancel").addEventListener("click", closePicker);
-  modal.addEventListener("click", function(e){ if(e.target === modal) closePicker(); });
-  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !modal.hidden) closePicker(); });
-  document.getElementById("mapConfirm").addEventListener("click", function(){
-    if(!pick.map) return;
-    var c = pick.map.getCenter();
-    var lat = +c.lat.toFixed(6), lng = +c.lng.toFixed(6);
-    var link = "https://maps.google.com/?q=" + lat + "," + lng;
-    var target = pick.target;
-    var locInput = form.querySelector('[data-loc="' + target + '"]');
-    var textInput = target === "from" ? fromEl : toEl;
-    if(locInput) locInput.value = link;
-    if(!textInput.value.trim() && pick.addr) textInput.value = pick.addr;
-    if(target === "from"){ pickup = {lat: lat, lng: lng}; fromLabel = fromEl.value; }
-    else { drop = {lat: lat, lng: lng}; toLabel = toEl.value; }
-    setStatus(target, "ok", "تم تحديد المكان على الخريطة ✓");
-    textInput.closest(".field").classList.remove("bad");
-    recompute();
-    closePicker();
-    showEst();
-  });
-
-  /* لو المستخدم غيّر العنوان بنفسه، الإحداثيات القديمة بتتشال */
-  fromEl.addEventListener("input", function(){ if(pickup && fromEl.value !== fromLabel){ pickup = null; recompute(); } });
-  toEl.addEventListener("input", function(){ if(drop && toEl.value !== toLabel){ drop = null; recompute(); } });
-  recompute();
+  attachAddr("to");
   var ONE = {restaurants:"مطعم", grills:"مشويات", cafes:"كافيه", sweets:"حلويات", pharmacy:"صيدلية", market:"سوبر ماركت"};
   function mapsUrl(q){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); }
   var CAT_ICO = {restaurants:"i-food", grills:"i-flame", cafes:"i-cafe", sweets:"i-cake", pharmacy:"i-pharm", market:"i-cart", custom:"i-free"};
@@ -899,10 +533,7 @@
     Array.prototype.forEach.call(list.querySelectorAll(".p-btn"), function(x){ x.classList.remove("sel"); });
     if(btn) btn.classList.add("sel");
     fromInput.value = it.n + (it.a ? " - " + it.a : "");
-    if(it.lat && it.lng){ pickup = {lat: it.lat, lng: it.lng}; } else { pickup = null; }
-    fromLabel = fromInput.value;
-    setStatus("from", it.lat ? "ok" : "", it.lat ? "تم اختيار المكان ✓" : "اختياري");
-    recompute();
+    setStatus("from", "ok", "تم اختيار المكان ✓");
     typeInput.value = ONE[key] || (DATA[key] ? DATA[key].label : "");
     customHint.hidden = true;
     fromInput.classList.remove("bad");
@@ -934,7 +565,6 @@
       b.setAttribute("aria-pressed", b.dataset.cat === key ? "true" : "false");
     });
     title.textContent = "أماكن " + d.label + " في المنصورة";
-    mapsAll.href = mapsUrl(d.maps);
     list.innerHTML = "";
     d.items.forEach(function(it){ list.appendChild(cardFor(it, key)); });
     panel.hidden = false;
@@ -982,7 +612,6 @@
       current = null; panel.hidden = true; customHint.hidden = !on;
       typeInput.value = on ? "طلب حر" : "";
       if(on){
-        pickup = null; recompute();
         fromInput.value = "";
         fromInput.closest(".field").classList.remove("bad");
         fromInput.scrollIntoView({behavior:"smooth", block:"center"});

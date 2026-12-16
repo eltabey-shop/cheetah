@@ -141,7 +141,7 @@ main{padding:22px 0 60px}
         '<div class="card-top"><span class="oid"></span><span class="tags"><span class="free" hidden>طلب حر</span><span class="state '+cls+'"></span></span></div>' +
         '<p class="who"></p><a class="phone" href="#"></a>' +
         '<div class="route"><div><b>من فين</b><span class="f"></span></div><div><b>تروح فين</b><span class="t"></span></div></div>' +
-        '<div class="meta"><span>المسافة: <b class="km"></b></span><span>التكلفة: <b class="pr"></b></span><span class="tm"></span></div>' +
+        '<div class="meta"><span class="tm"></span></div>' +
         '<div class="details"></div>' +
         '<div class="acts"><a class="btn" target="_blank" rel="noopener" data-act="wa">واتساب</a><button class="btn" data-act="prog">قيد التنفيذ</button><button class="btn btn-y" data-act="done">تم</button></div>';
       el.querySelector(".oid").textContent = o.id || "";
@@ -153,8 +153,6 @@ main{padding:22px 0 60px}
       ph.href = "tel:" + (o.phone || "");
       el.querySelector(".f").textContent = [o.from_addr, o.from_type ? "(" + o.from_type + ")" : ""].join(" ").trim();
       el.querySelector(".t").textContent = o.to_addr || "";
-      el.querySelector(".km").textContent = o.km ? o.km + " كم" : "—";
-      el.querySelector(".pr").textContent = o.price ? o.price + " جنيه" : "—";
       el.querySelector(".tm").textContent = fmtTime(o.created_at);
       el.querySelector(".details").textContent = o.details || "";
       el.querySelector('[data-act="wa"]').href = "https://wa.me/2" + String(o.phone || "").replace(/^0/, "");
