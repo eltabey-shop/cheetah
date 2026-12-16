@@ -280,3 +280,12 @@ footer{border-top:1px solid var(--line);padding:36px 0 96px;background:#080C12}
 .est-note.warn{color:#B45309;font-weight:800;background:#FFF7E6;border:1px solid #FDE3B0;border-radius:10px;padding:9px 11px;margin-top:8px}
 
 .modal[hidden]{display:none!important}
+
+/* mobile CTA fixes (360px) */
+.btn{white-space:nowrap}
+@media (max-width:420px){
+  .hero-actions{flex-direction:column;align-items:stretch}
+  .hero-actions .btn{width:100%}
+  .dock .btn{font-size:14px;padding:12px 6px}
+  .modal-acts .btn{font-size:14.5px;padding:12px 8px}
+}
