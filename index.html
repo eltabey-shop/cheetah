@@ -485,9 +485,10 @@
       ? "المكانين تقريبًا في نفس النقطة، فالمسافة صفر."
       : "السعر ده تقديري بيتحسب بسعر الكيلو الحالي، والسعر النهائي بيتأكد على واتساب.";
   }
+  function showEst(){ if(pickup && drop){ setTimeout(function(){ est.scrollIntoView({behavior:"smooth", block:"center"}); }, 260); } }
   window.CHEETAH = {
-    setPickup: function(lat, lng){ pickup = (lat === null) ? null : {lat:+lat, lng:+lng}; fromLabel = fromEl.value; recompute(); },
-    setDrop: function(lat, lng){ drop = (lat === null) ? null : {lat:+lat, lng:+lng}; toLabel = toEl.value; recompute(); },
+    setPickup: function(lat, lng){ pickup = (lat === null) ? null : {lat:+lat, lng:+lng}; fromLabel = fromEl.value; recompute(); showEst(); },
+    setDrop: function(lat, lng){ drop = (lat === null) ? null : {lat:+lat, lng:+lng}; toLabel = toEl.value; recompute(); showEst(); },
     setPickupStatus: function(state, text){ setStatus("from", state, text); },
     setDropStatus: function(state, text){ setStatus("to", state, text); },
     openPicker: function(target){ openPicker(target); },
@@ -572,6 +573,7 @@
     textInput.closest(".field").classList.remove("bad");
     recompute();
     closePicker();
+    showEst();
   });
 
   /* لو المستخدم غيّر العنوان بنفسه، الإحداثيات القديمة بتتشال */
