@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0B1017">
+<meta name="robots" content="noindex">
+<title>شاشة الطلبات | شيتا CHEETAH</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFC220'/%3E%3Cpath d='M36 17 22 32l14 15M50 17 36 32l14 15' stroke='%230B1017' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1017;--ink2:#131C27;--yellow:#FFC220;--yellow-d:#F2A50B;--muted:#A9B4C2;--line:rgba(255,255,255,.10)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:#EAF0F7;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.7}
+.wrap{width:min(100% - 28px,1100px);margin-inline:auto}
+header{position:sticky;top:0;z-index:10;background:rgba(11,16,23,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;flex:0 0 auto;white-space:nowrap}
+.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,var(--yellow),var(--yellow-d));display:grid;place-items:center}
+.mark svg{width:22px;height:22px}
+.brand small{display:block;font-size:10px;letter-spacing:2.4px;color:var(--muted);font-weight:700}
+.pill{font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;flex:0 0 auto}
+.pill.on{color:#8BE9B4;border-color:rgba(139,233,180,.4);background:rgba(139,233,180,.1)}
+.pill.off{color:#FFB4AB;border-color:rgba(255,180,171,.35);background:rgba(255,180,171,.1)}
+.spacer{flex:1}
+button{font:inherit}
+.btn{border:1px solid transparent;border-radius:12px;padding:9px 16px;font-weight:800;font-size:14px;cursor:pointer;background:rgba(255,255,255,.06);color:#fff}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn-y{background:linear-gradient(150deg,var(--yellow),var(--yellow-d));color:#151001}
+main{padding:22px 0 60px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{background:rgba(255,255,255,.05);border:1px solid var(--line);color:#D6DEE8;border-radius:999px;padding:7px 15px;font-size:14px;font-weight:800;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--yellow);color:#151001;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:linear-gradient(170deg,#151F2B,#111A24);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card.new{border-color:rgba(255,194,32,.55);box-shadow:0 0 0 1px rgba(255,194,32,.2)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.tags{display:flex;align-items:center;gap:6px}
+.oid{font-size:12px;color:var(--muted);direction:ltr}
+.state{font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px}
+.s-new{background:rgba(255,194,32,.16);color:var(--yellow)}
+.s-prog{background:rgba(120,180,255,.16);color:#9CC7FF}
+.s-done{background:rgba(139,233,180,.16);color:#8BE9B4}
+.free{background:rgba(255,255,255,.10);color:#CFE0F5;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+.who{font-weight:900;font-size:17px;margin:0 0 2px}
+.phone{color:#CFE0F5;font-size:14px;direction:ltr;display:inline-block}
+.route{display:grid;gap:6px;margin:12px 0;font-size:14px}
+.route div{display:flex;gap:8px}
+.route b{color:var(--yellow);font-weight:800;min-width:64px}
+.meta{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:12px}
+.meta span b{color:#EAF0F7}
+.details{background:rgba(255,255,255,.04);border-radius:10px;padding:9px 11px;font-size:14px;margin-bottom:12px;white-space:pre-wrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--muted);padding:50px 16px;border:1px dashed var(--line);border-radius:16px}
+.empty h2{color:#fff;font-size:19px;margin-bottom:6px}
+.setup{background:#131C27;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:18px}
+.setup h3{margin:0 0 6px;font-size:16px}
+.setup p{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+.setup input{width:100%;padding:11px 13px;border-radius:11px;border:1.5px solid #2A3949;background:#0E1720;color:#fff;font:inherit;font-size:14px;direction:ltr}
+.setup .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.demo{background:rgba(255,194,32,.12);border:1px solid rgba(255,194,32,.35);color:var(--yellow);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:800;margin-bottom:16px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.bar{gap:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <span class="mark"><svg viewBox="0 0 64 64" fill="none"><path d="M36 17 22 32l14 15M50 17 36 32l14 15" stroke="#0B1017" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>شاشة الطلبات<small>CHEETAH</small></span>
+    </a>
+    <span class="pill off" id="conn">غير متصلة</span>
+    <span class="spacer"></span>
+    <button class="btn" id="refresh">تحديث</button>
+    <button class="btn" id="settingsBtn">الإعدادات</button>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="demo" id="demoNote" hidden>وضع تجريبي — الطلبات اللي تحت أمثلة للعرض بس، مش طلبات حقيقية.</div>
+    <div class="setup" id="setup" hidden>
+      <h3>لينك شاشة الطلبات</h3>
+      <p>الصق لينك الـ Web app URL اللي طلع من Apps Script (شرح التركيب في ملف README-install).</p>
+      <input id="apiInput" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr">
+      <div class="row"><button class="btn btn-y" id="saveApi">حفظ وتحديث</button><button class="btn" id="clearApi">مسح</button></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" data-f="all" aria-pressed="true">الكل</button>
+      <button class="tab" data-f="جديد" aria-pressed="false">جديد</button>
+      <button class="tab" data-f="قيد التنفيذ" aria-pressed="false">قيد التنفيذ</button>
+      <button class="tab" data-f="تم" aria-pressed="false">تم</button>
+    </div>
+    <div id="list" class="grid"></div>
+  </div>
+</main>
+<script>
+(function(){
+  var KEY = "cheetah_orders_api";
+  var api = new URLSearchParams(location.search).get("api") || localStorage.getItem(KEY) || "";
+  var demo = new URLSearchParams(location.search).get("demo") === "1";
+  var orders = [], filter = "all", timer = null;
+  var list = document.getElementById("list"), conn = document.getElementById("conn");
+  var setup = document.getElementById("setup"), apiInput = document.getElementById("apiInput");
+  document.getElementById("demoNote").hidden = !demo;
+  if(!api) setup.hidden = false;
+
+  var DEMO = [
+    {id:"CH-261216-1935-42", created_at:"2026-12-16T19:35:00+02:00", name:"عميل تجريبي", phone:"01000000000", from_addr:"ستريو - ش الجمهورية", from_type:"كافيه", to_addr:"شارع الجمهورية، عمارة ٥", km:"1.7", price:"17", details:"2 كوباية قهوة، الدفع كاش", status:"جديد"},
+    {id:"CH-261216-1912-17", created_at:"2026-12-16T19:12:00+02:00", name:"عميل تجريبي ٢", phone:"01100000000", from_addr:"صيدليات رشدي - الحسينية", from_type:"صيدلية", to_addr:"ش الجيش، أمام المحطة", km:"2.4", price:"24", details:"دوا بوصفة، مستعجل", status:"قيد التنفيذ"},
+    {id:"CH-261216-1902-55", created_at:"2026-12-16T19:02:00+02:00", name:"عميل تجريبي ٤", phone:"01500000000", from_addr:"شارع الجيش، عند البنك", from_type:"طلب حر", to_addr:"شارع الترعة، برج ٢", km:"", price:"", details:"ورقة مهمة، حد يستلمها", status:"جديد"},
+    {id:"CH-261216-1840-08", created_at:"2026-12-16T18:40:00+02:00", name:"عميل تجريبي ٣", phone:"01200000000", from_addr:"خير زمان - برج النور", from_type:"سوبر ماركت", to_addr:"المشاية السفلية، برج ٣", km:"3.1", price:"31", details:"طلبية بقالة", status:"تم"}
+  ];
+
+  function fmtTime(v){
+    if(!v) return "";
+    var d = new Date(v);
+    if(isNaN(d)) return String(v);
+    return d.toLocaleString("ar-EG", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+  }
+  function setConn(ok, txt){
+    conn.className = "pill " + (ok ? "on" : "off");
+    conn.textContent = txt;
+  }
+  function render(){
+    var rows = orders.filter(function(o){ return filter === "all" || (o.status || "جديد") === filter; });
+    if(!rows.length){
+      list.innerHTML = '<div class="empty"><h2>مفيش طلبات هنا</h2><p>أول ما يجي طلب جديد هيظهر في الصفحة لوحده.</p></div>';
+      return;
+    }
+    list.innerHTML = "";
+    rows.forEach(function(o){
+      var st = o.status || "جديد";
+      var cls = st === "تم" ? "s-done" : (st === "قيد التنفيذ" ? "s-prog" : "s-new");
+      var el = document.createElement("article");
+      el.className = "card" + (st === "جديد" ? " new" : "");
+      el.innerHTML =
+        '<div class="card-top"><span class="oid"></span><span class="tags"><span class="free" hidden>طلب حر</span><span class="state '+cls+'"></span></span></div>' +
+        '<p class="who"></p><a class="phone" href="#"></a>' +
+        '<div class="route"><div><b>من فين</b><span class="f"></span></div><div><b>تروح فين</b><span class="t"></span></div></div>' +
+        '<div class="meta"><span>المسافة: <b class="km"></b></span><span>التكلفة: <b class="pr"></b></span><span class="tm"></span></div>' +
+        '<div class="details"></div>' +
+        '<div class="acts"><a class="btn" target="_blank" rel="noopener" data-act="wa">واتساب</a><button class="btn" data-act="prog">قيد التنفيذ</button><button class="btn btn-y" data-act="done">تم</button></div>';
+      el.querySelector(".oid").textContent = o.id || "";
+      el.querySelector(".state").textContent = st;
+      if((o.from_type || "") === "طلب حر") el.querySelector(".free").hidden = false;
+      el.querySelector(".who").textContent = o.name || "بدون اسم";
+      var ph = el.querySelector(".phone");
+      ph.textContent = o.phone || "";
+      ph.href = "tel:" + (o.phone || "");
+      el.querySelector(".f").textContent = [o.from_addr, o.from_type ? "(" + o.from_type + ")" : ""].join(" ").trim();
+      el.querySelector(".t").textContent = o.to_addr || "";
+      el.querySelector(".km").textContent = o.km ? o.km + " كم" : "—";
+      el.querySelector(".pr").textContent = o.price ? o.price + " جنيه" : "—";
+      el.querySelector(".tm").textContent = fmtTime(o.created_at);
+      el.querySelector(".details").textContent = o.details || "";
+      el.querySelector('[data-act="wa"]').href = "https://wa.me/2" + String(o.phone || "").replace(/^0/, "");
+      el.querySelector('[data-act="prog"]').addEventListener("click", function(){ setStatus(o, "قيد التنفيذ"); });
+      el.querySelector('[data-act="done"]').addEventListener("click", function(){ setStatus(o, "تم"); });
+      list.appendChild(el);
+    });
+  }
+  function setStatus(o, status){
+    o.status = status; render();
+    if(!api || demo) return;
+    fetch(api, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({action:"status", id:o.id, status:status})}).catch(function(){});
+  }
+  function load(){
+    if(demo){ orders = DEMO.slice(); setConn(true, "وضع تجريبي"); render(); return; }
+    if(!api){ setConn(false, "محتاجة لينك"); render(); return; }
+    fetch(api + (api.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now())
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        orders = (d && d.orders) || [];
+        setConn(true, "متصل — " + orders.length + " طلب");
+        render();
+      })
+      .catch(function(){ setConn(false, "مش قادر أوصل"); });
+  }
+  document.getElementById("tabs").addEventListener("click", function(e){
+    var b = e.target.closest(".tab"); if(!b) return;
+    filter = b.dataset.f;
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){ t.setAttribute("aria-pressed", t === b ? "true" : "false"); });
+    render();
+  });
+  document.getElementById("refresh").addEventListener("click", load);
+  document.getElementById("settingsBtn").addEventListener("click", function(){ setup.hidden = !setup.hidden; apiInput.value = api; });
+  document.getElementById("saveApi").addEventListener("click", function(){
+    api = apiInput.value.trim(); localStorage.setItem(KEY, api); setup.hidden = true; load();
+  });
+  document.getElementById("clearApi").addEventListener("click", function(){
+    api = ""; localStorage.removeItem(KEY); apiInput.value = ""; orders = []; setConn(false, "محتاجة لينك"); render();
+  });
+  load();
+  timer = setInterval(function(){ if(!document.hidden) load(); }, 15000);
+})();
+</script>
+</body>
+</html>
