@@ -423,23 +423,34 @@
       <h3 id="mapTitle">حدد المكان على الخريطة</h3>
       <button class="modal-x" type="button" id="mapClose" aria-label="إغلاق">✕</button>
     </div>
-    <p class="modal-hint">ابحث عن المكان أو حرّك الخريطة لحد ما الدبوس يبقى عليه، وبعدين اضغط «تأكيد المكان».</p>
+    <p class="modal-hint">ابحث بالاسم أو بالشارع، أو حرّك الخريطة لحد ما الدبوس يبقى على المكان. العنوان بيتحدّث لوحده.</p>
     <div class="map-search">
-      <input id="mapSearch" type="search" placeholder="ابحث باسم مكان أو شارع في المنصورة" autocomplete="off" enterkeyhint="search">
+      <div class="ms-wrap">
+        <svg class="ms-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input id="mapSearch" type="search" placeholder="ابحث باسم مكان أو شارع في المنصورة" autocomplete="off" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mapResults">
+        <button class="ms-clear" type="button" id="mapClear" aria-label="مسح البحث" hidden>✕</button>
+      </div>
       <ul class="map-results" id="mapResults" hidden></ul>
     </div>
-    <div class="map-pick">
+    <div class="map-pick" id="mapPick">
       <div id="pickMap"></div>
-      <div class="pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#FFC220" stroke="#0B1017" stroke-width="1.2"><path d="M12 22s7-6.1 7-11.5A7 7 0 1 0 5 10.5C5 15.9 12 22 12 22Z"/><circle cx="12" cy="10" r="2.6" fill="#0B1017" stroke="none"/></svg></div>
+      <div class="pin" id="mapPin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#FF5A00" stroke="#fff" stroke-width="1.3"><path d="M12 22s7-6.1 7-11.5A7 7 0 1 0 5 10.5C5 15.9 12 22 12 22Z"/><circle cx="12" cy="10" r="2.6" fill="#fff" stroke="none"/></svg></div>
+      <button class="map-loc" type="button" id="mapLoc" aria-label="روح لموقعي الحالي">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6"/><circle cx="12" cy="12" r="7.2"/></svg>
+        <span>موقعي</span>
+      </button>
+      <div class="map-zoom">
+        <button type="button" id="mapZoomIn" aria-label="تكبير">+</button>
+        <button type="button" id="mapZoomOut" aria-label="تصغير">−</button>
+      </div>
     </div>
-    <p class="map-addr" id="mapAddr">بنجهّز الخريطة...</p>
+    <p class="map-addr" id="mapAddr" aria-live="polite">بنجهّز الخريطة...</p>
     <div class="modal-acts">
       <button class="btn btn-y" type="button" id="mapConfirm">تأكيد المكان</button>
       <button class="btn btn-ghost" type="button" id="mapCancel">إلغاء</button>
     </div>
   </div>
 </div>
-
 <script id="placesData" type="application/json">{"restaurants": {"label": "مطاعم", "maps": "مطاعم المنصورة", "items": [{"n": "ويليز", "a": "المنصورة", "lat": 31.0459431, "lng": 31.3647562}, {"n": "هولمز", "a": "المنصورة", "lat": 31.0457777, "lng": 31.3606996}, {"n": "بريد آند بتر", "a": "المنصورة", "lat": 31.0362242, "lng": 31.3949404}, {"n": "جريلو", "a": "المنصورة", "lat": 31.038101, "lng": 31.3665313}, {"n": "دومينوز بيتزا", "a": "المنصورة", "lat": 31.0456921, "lng": 31.3553759}]}, "grills": {"label": "مشويات", "maps": "مشويات المنصورة", "items": [{"n": "ماهر نصير", "a": "استاد المنصورة، ش قناة السويس", "lat": 31.0384499, "lng": 31.3621305}, {"n": "الشرقاوي", "a": "ش أحمد ماهر، تقاطع العبور", "lat": 31.0280809, "lng": 31.3611804}]}, "cafes": {"label": "كافيهات", "maps": "كافيهات المنصورة", "items": [{"n": "ستريو", "a": "ش الجمهورية، أمام جامعة المنصورة", "lat": 31.0458093, "lng": 31.3617815}, {"n": "دافنشي", "a": "حي الجامعة، أمام توكيل سكودا", "lat": 31.0343193, "lng": 31.3586387}, {"n": "ديبو كافيه", "a": "ش جيهان، حي الجامعة", "lat": 31.0457002, "lng": 31.4031882}, {"n": "Coffee & Vibes", "a": "المنصورة", "lat": 31.0413671, "lng": 31.3644158}]}, "sweets": {"label": "حلويات", "maps": "حلويات المنصورة", "items": [{"n": "كريز", "a": "المشاية السفلية، أمام بيبو لاند", "lat": 31.0459888, "lng": 31.3631365}, {"n": "أبو يوسف للحلويات", "a": "ش سيدي عبد القادر من بورسعيد", "lat": 31.0438814, "lng": 31.3816143}, {"n": "كنافة وبسبوسة", "a": "ش الجيش / عبد السلام عارف", "lat": 31.0390601, "lng": 31.3950569}, {"n": "عبد الرحيم قويدر", "a": "6 ش المشاية", "lat": 31.0505444, "lng": 31.399614}]}, "pharmacy": {"label": "صيدليات", "maps": "صيدليات المنصورة", "items": [{"n": "صيدليات العزبي - المشاية", "a": "ش حسني مبارك، المشاية السفلية", "lat": 31.0446735, "lng": 31.3655276}, {"n": "صيدليات العزبي - قناة السويس", "a": "ش قناة السويس", "lat": 31.04995, "lng": 31.39763}, {"n": "صيدليات العزبي - الجمهورية", "a": "ش الجمهورية", "lat": 31.0481052, "lng": 31.3734583}, {"n": "صيدليات الطرشوبي - الجيش", "a": "أمام المحطة الدولية", "lat": 31.035223, "lng": 31.3584003}, {"n": "صيدليات رشدي", "a": "20 ش حسين بيك، الحسينية", "lat": 31.0455214, "lng": 31.3845042}]}, "market": {"label": "سوبر ماركت", "maps": "سوبر ماركت المنصورة", "items": [{"n": "خير زمان", "a": "ش قناة السويس، برج النور", "lat": 31.0622725, "lng": 31.4025948}, {"n": "أولاد رجب - الجيش", "a": "ش الجيش، أمام الاستاد", "lat": 31.0359977, "lng": 31.3941834}, {"n": "أولاد رجب - قناة السويس", "a": "22 ش قناة السويس", "lat": 31.0371259, "lng": 31.3724234}]}}</script>
 <script>
 (function(){
@@ -548,10 +559,38 @@
     recompute: recompute
   };
 
-  /* ===== منتقي الموقع على الخريطة (Leaflet + OpenStreetMap، من غير أي API key) ===== */
+  /* ===== منتقي الموقع على الخريطة (Leaflet + OSM: GPS، اقتراحات، reverse geocode) ===== */
   var modal = document.getElementById("mapModal");
   var mapAddr = document.getElementById("mapAddr");
-  var pick = { target: null, map: null, addr: "", revSeq: 0, revTimer: null };
+  var mapPin = document.getElementById("mapPin");
+  var pick = { target: null, map: null, addr: "", revSeq: 0, revTimer: null, moving: false, farNote: "" };
+  var MANSOURA_C = {lat: 31.0409, lng: 31.3785};
+  var MANSOURA_BOX = "31.28,30.98,31.50,31.12";
+
+  /* طابور Nominatim: طلب واحد كل 1.1 ثانية + كاش، عشان الخدمة مايتحجبش */
+  var NOMI = { last: 0, q: Promise.resolve() };
+  function nomiGet(url){
+    var run = function(){
+      var wait = Math.max(0, 1100 - (Date.now() - NOMI.last));
+      return new Promise(function(r){ setTimeout(r, wait); }).then(function(){
+        NOMI.last = Date.now();
+        return fetch(url, {headers: {"Accept": "application/json"}}).then(function(r){ return r.json(); });
+      });
+    };
+    NOMI.q = NOMI.q.then(run, run);
+    return NOMI.q;
+  }
+  var revCache = {}, revKeys = [], searchCache = {}, searchKeys = [];
+  function cacheSet(cache, keys, key, val, max){
+    if(!(key in cache)) keys.push(key);
+    cache[key] = val;
+    while(keys.length > max){ delete cache[keys.shift()]; }
+  }
+  function setAddr(text, cls){
+    mapAddr.className = "map-addr" + (cls ? " " + cls : "");
+    mapAddr.textContent = text + (pick.farNote ? " · " + pick.farNote : "");
+  }
+
   function ensureLeaflet(cb){
     if(window.L) return cb();
     var sc = document.createElement("script");
@@ -561,100 +600,213 @@
   }
   function openPicker(target){
     pick.target = target;
+    pick.farNote = "";
     modal.hidden = false;
-    searchEl.value = ""; resultsEl.hidden = true; resultsEl.innerHTML = "";
+    searchEl.value = ""; clearEl.hidden = true;
+    setOpen(false); resultsEl.innerHTML = "";
     return ensureLeaflet(function(){ initPicker(target); });
   }
   function initPicker(target){
-    var start = (target === "from" ? pickup : drop) || {lat: 31.0409, lng: 31.3785};
-    mapAddr.textContent = "بنجهّز الخريطة...";
+    var start = (target === "from" ? pickup : drop) || MANSOURA_C;
+    setAddr("بنجهّز الخريطة...");
     if(!window.L){
-      mapAddr.textContent = "الخريطة مش متحملة عندك (الإنترنت أو مانع الإعلانات). جرب تحدّث الصفحة أو استخدم «موقعي الحالي».";
+      setAddr("الخريطة مش متحملة عندك (الإنترنت أو مانع الإعلانات). جرب تحدّث الصفحة أو استخدم «موقعي».", "warn");
       return;
     }
     if(!pick.map){
-      pick.map = L.map("pickMap", {zoomControl: true}).setView([start.lat, start.lng], 15);
+      pick.map = L.map("pickMap", {zoomControl: false, attributionControl: true, tap: false}).setView([start.lat, start.lng], 16);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+        maxZoom: 19, detectRetina: true,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
       }).addTo(pick.map);
-      pick.map.on("moveend", function(){ scheduleReverse(); });
+      pick.map.on("movestart", function(){ pick.moving = true; mapPin.classList.add("moving"); });
+      pick.map.on("move", function(){ if(!pick.moving){ pick.moving = true; mapPin.classList.add("moving"); } });
+      pick.map.on("moveend", function(){ pick.moving = false; mapPin.classList.remove("moving"); scheduleReverse(); });
     } else {
-      pick.map.setView([start.lat, start.lng], 15);
+      pick.map.setView([start.lat, start.lng], 16);
     }
-    setTimeout(function(){ pick.map.invalidateSize(); scheduleReverse(); }, 220);
+    setTimeout(function(){ if(pick.map) pick.map.invalidateSize(); scheduleReverse(); }, 220);
   }
-  function closePicker(){ modal.hidden = true; }
+  function closePicker(){ modal.hidden = true; clearTimeout(pick.revTimer); }
   function scheduleReverse(){
     clearTimeout(pick.revTimer);
-    pick.revTimer = setTimeout(reverseGeocode, 650);
+    pick.revTimer = setTimeout(reverseGeocode, 550);
   }
   function reverseGeocode(){
     if(!pick.map) return;
     var c = pick.map.getCenter(), seq = ++pick.revSeq;
-    mapAddr.textContent = "بنجيب العنوان...";
-    var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ar&lat=" + c.lat.toFixed(6) + "&lon=" + c.lng.toFixed(6);
-    fetch(url, {headers: {"Accept": "application/json"}})
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        if(seq !== pick.revSeq) return;
-        var dn = (d && d.display_name) ? String(d.display_name) : "";
-        pick.addr = dn ? dn.split(",").slice(0, 4).join(",").trim() : "";
-        mapAddr.textContent = pick.addr ? ("العنوان التقريبي: " + pick.addr) : "مفيش عنوان معروف للنقطة دي، بس الإحداثيات هتتسجل عادي.";
-      })
-      .catch(function(){
-        if(seq !== pick.revSeq) return;
-        pick.addr = "";
-        mapAddr.textContent = "مش قادرين نجيب العنوان دلوقتي، بس الإحداثيات هتتسجل عادي.";
-      });
+    var key = c.lat.toFixed(4) + "," + c.lng.toFixed(4);
+    var show = function(txt, addr, cls){
+      if(seq !== pick.revSeq) return;
+      pick.addr = addr;
+      setAddr(txt, cls);
+    };
+    if(revCache[key]){ show("العنوان التقريبي: " + revCache[key], revCache[key]); return; }
+    setAddr("بنجيب العنوان...", "busy");
+    var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ar&zoom=18&addressdetails=1&lat="
+      + c.lat.toFixed(6) + "&lon=" + c.lng.toFixed(6);
+    nomiGet(url).then(function(d){
+      var a = "";
+      if(d && d.address){
+        var ad = d.address;
+        a = [ad.road || ad.pedestrian || ad.neighbourhood, ad.suburb || ad.city_district, ad.city || ad.town || ad.village || "المنصورة"]
+          .filter(Boolean).join(", ");
+      }
+      if(!a && d && d.display_name) a = String(d.display_name).split(",").slice(0, 3).join(",").trim();
+      if(a) cacheSet(revCache, revKeys, key, a, 200);
+      show(a ? ("العنوان التقريبي: " + a) : "مفيش عنوان معروف للنقطة دي، بس الإحداثيات هتتسجل عادي.", a, a ? "" : "warn");
+    }).catch(function(){
+      show("مش قادرين نجيب العنوان دلوقتي، بس الإحداثيات هتتسجل عادي.", "", "warn");
+    });
   }
+
+  /* ===== البحث بالاقتراحات ===== */
   var searchEl = document.getElementById("mapSearch");
   var resultsEl = document.getElementById("mapResults");
-  var searchTimer = null, searchSeq = 0;
-  var MANSOURA_BOX = "31.28,30.98,31.50,31.12";
+  var clearEl = document.getElementById("mapClear");
+  var searchTimer = null, searchSeq = 0, sugIdx = -1;
+  var LOCAL = [];
+  Object.keys(DATA).forEach(function(k){
+    (DATA[k].items || []).forEach(function(it){
+      if(it && it.lat && it.lng) LOCAL.push({n: it.n, a: it.a || "المنصورة", lat: it.lat, lng: it.lng});
+    });
+  });
+  function norm(s){
+    return String(s || "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/[\u064B-\u0652\u0640]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+  function localMatches(q){
+    var nq = norm(q), out = [];
+    if(nq.length < 2) return out;
+    LOCAL.forEach(function(it){
+      var name = norm(it.n), hay = name + " " + norm(it.a);
+      if(hay.indexOf(nq) > -1) out.push({r: name.indexOf(nq) === 0 ? 0 : 1, it: it});
+    });
+    out.sort(function(a, b){ return a.r - b.r; });
+    return out.slice(0, 4).map(function(x){ return x.it; });
+  }
+  function setOpen(open){
+    resultsEl.hidden = !open;
+    searchEl.setAttribute("aria-expanded", open ? "true" : "false");
+    if(!open) sugIdx = -1;
+  }
+  function makeRow(name, addr, kind, onClick){
+    var li = document.createElement("li");
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "res-btn";
+    b.innerHTML = '<span class="ri"></span><span class="rt"><span class="rn"></span><span class="ra"></span></span>';
+    b.querySelector(".ri").textContent = kind === "local" ? "📍" : "🔎";
+    b.querySelector(".rn").textContent = name;
+    b.querySelector(".ra").textContent = addr;
+    b.addEventListener("click", onClick);
+    li.appendChild(b);
+    return li;
+  }
+  function goTo(lat, lng, zoom){
+    if(!pick.map) return;
+    pick.map.setView([+lat, +lng], zoom || 17);
+    setOpen(false); searchEl.blur();
+  }
   function doSearch(){
     var q = (searchEl.value || "").trim();
-    if(q.length < 3){ resultsEl.hidden = true; resultsEl.innerHTML = ""; return; }
-    var seq = ++searchSeq;
-    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ar&limit=6&bounded=1"
-      + "&viewbox=" + MANSOURA_BOX + "&q=" + encodeURIComponent(q);
-    fetch(url, {headers: {"Accept": "application/json"}})
-      .then(function(r){ return r.json(); })
-      .then(function(rows){
-        if(seq !== searchSeq) return;
-        resultsEl.innerHTML = "";
-        if(!rows || !rows.length){
+    sugIdx = -1;
+    if(q.length < 2){ setOpen(false); resultsEl.innerHTML = ""; return; }
+    var locals = localMatches(q), seq = ++searchSeq;
+    resultsEl.innerHTML = "";
+    locals.forEach(function(it){
+      resultsEl.appendChild(makeRow(it.n, it.a, "local", function(){ goTo(it.lat, it.lng, 17); }));
+    });
+    var loadLi = document.createElement("li");
+    loadLi.className = "res-load"; loadLi.textContent = "بندوّر في عناوين المنصورة...";
+    resultsEl.appendChild(loadLi);
+    setOpen(true);
+    var render = function(rows){
+      if(seq !== searchSeq) return;
+      var l = resultsEl.querySelector(".res-load"); if(l) l.remove();
+      if(!rows || !rows.length){
+        if(!locals.length){
           var li0 = document.createElement("li");
           li0.className = "no-res";
           li0.textContent = "مفيش نتايج بالاسم ده. جرّب اسم تاني أو حرّك الخريطة.";
-          resultsEl.appendChild(li0); resultsEl.hidden = false; return;
+          resultsEl.appendChild(li0);
         }
-        rows.forEach(function(r){
-          var li = document.createElement("li");
-          var b = document.createElement("button");
-          b.type = "button"; b.className = "res-btn";
-          b.innerHTML = '<span class="rn"></span><span class="ra"></span>';
-          b.querySelector(".rn").textContent = r.name || (r.display_name || "").split(",")[0];
-          b.querySelector(".ra").textContent = r.display_name || "";
-          b.addEventListener("click", function(){
-            if(pick.map) pick.map.setView([+r.lat, +r.lon], 17);
-            resultsEl.hidden = true;
-            searchEl.blur();
-          });
-          li.appendChild(b); resultsEl.appendChild(li);
-        });
-        resultsEl.hidden = false;
-      })
-      .catch(function(){
-        if(seq !== searchSeq) return;
-        resultsEl.innerHTML = "";
+        return;
+      }
+      rows.forEach(function(r){
+        var nm = r.name || (r.display_name || "").split(",")[0] || "مكان";
+        resultsEl.appendChild(makeRow(nm, r.display_name || "", "remote", function(){ goTo(r.lat, r.lon, 17); }));
+      });
+    };
+    var key = norm(q);
+    if(searchCache[key]){ render(searchCache[key]); return; }
+    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ar&limit=6&bounded=1&viewbox="
+      + MANSOURA_BOX + "&q=" + encodeURIComponent(q);
+    nomiGet(url).then(function(rows){
+      if(seq === searchSeq) cacheSet(searchCache, searchKeys, key, rows || [], 40);
+      render(rows);
+    }).catch(function(){
+      if(seq !== searchSeq) return;
+      var l = resultsEl.querySelector(".res-load"); if(l) l.remove();
+      if(!locals.length){
         var li = document.createElement("li");
         li.className = "no-res";
         li.textContent = "البحث مش متاح دلوقتي، حرّك الخريطة يدويًا.";
-        resultsEl.appendChild(li); resultsEl.hidden = false;
-      });
+        resultsEl.appendChild(li);
+      }
+    });
   }
-  searchEl.addEventListener("input", function(){ clearTimeout(searchTimer); searchTimer = setTimeout(doSearch, 700); });
-  searchEl.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); clearTimeout(searchTimer); doSearch(); } });
+  searchEl.addEventListener("input", function(){
+    clearEl.hidden = !searchEl.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(doSearch, 320);
+  });
+  searchEl.addEventListener("keydown", function(e){
+    var btns = resultsEl.querySelectorAll(".res-btn");
+    if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+      if(!btns.length) return;
+      e.preventDefault();
+      sugIdx = e.key === "ArrowDown" ? Math.min(btns.length - 1, sugIdx + 1) : Math.max(0, sugIdx - 1);
+      Array.prototype.forEach.call(btns, function(b, i){ b.classList.toggle("act", i === sugIdx); });
+      btns[sugIdx].scrollIntoView({block: "nearest"});
+    } else if(e.key === "Enter"){
+      e.preventDefault();
+      if(sugIdx >= 0 && btns[sugIdx]){ btns[sugIdx].click(); return; }
+      clearTimeout(searchTimer); doSearch();
+    } else if(e.key === "Escape"){
+      setOpen(false);
+    }
+  });
+  clearEl.addEventListener("click", function(){
+    searchEl.value = ""; clearEl.hidden = true;
+    resultsEl.innerHTML = ""; setOpen(false); searchEl.focus();
+  });
+
+  /* ===== موقعي الحالي ===== */
+  var locBtn = document.getElementById("mapLoc");
+  locBtn.addEventListener("click", function(){
+    if(!navigator.geolocation){ setAddr("المتصفح مش بيدعم تحديد الموقع. حرّك الخريطة أو ابحث.", "warn"); return; }
+    if(!pick.map) return;
+    locBtn.disabled = true; locBtn.classList.add("busy");
+    setAddr("بنجيب موقعك الحالي...", "busy");
+    navigator.geolocation.getCurrentPosition(function(pos){
+      locBtn.disabled = false; locBtn.classList.remove("busy");
+      var lat = pos.coords.latitude, lng = pos.coords.longitude;
+      var far = haversine(MANSOURA_C, {lat: lat, lng: lng});
+      pick.farNote = far > 40 ? ("موقعك بعيد عن المنصورة بحوالي " + Math.round(far) + " كم، والتوصيل داخل المنصورة بس") : "";
+      pick.map.setView([lat, lng], 17);
+      if(pick.farNote) setAddr("اتنقلنا لموقعك الحالي.", "warn");
+    }, function(err){
+      locBtn.disabled = false; locBtn.classList.remove("busy");
+      setAddr(err && err.code === 1
+        ? "محتاجين إذن الموقع من المتصفح. اقبل الإذن وجرّب تاني، أو حرّك الخريطة بنفسك."
+        : "مش قادرين نحدد موقعك دلوقتي. حرّك الخريطة أو ابحث بالاسم.", "warn");
+    }, {enableHighAccuracy: true, timeout: 9000, maximumAge: 30000});
+  });
+
+  /* ===== زووم ===== */
+  document.getElementById("mapZoomIn").addEventListener("click", function(){ if(pick.map) pick.map.zoomIn(1); });
+  document.getElementById("mapZoomOut").addEventListener("click", function(){ if(pick.map) pick.map.zoomOut(1); });
+
   document.getElementById("mapClose").addEventListener("click", closePicker);
   document.getElementById("mapCancel").addEventListener("click", closePicker);
   modal.addEventListener("click", function(e){ if(e.target === modal) closePicker(); });
@@ -665,12 +817,12 @@
     var lat = +c.lat.toFixed(6), lng = +c.lng.toFixed(6);
     var link = "https://maps.google.com/?q=" + lat + "," + lng;
     var target = pick.target;
-    var locInput = form.querySelector('[data-loc="'+target+'"]');
+    var locInput = form.querySelector('[data-loc="' + target + '"]');
     var textInput = target === "from" ? fromEl : toEl;
     if(locInput) locInput.value = link;
     if(!textInput.value.trim() && pick.addr) textInput.value = pick.addr;
-    if(target === "from"){ pickup = {lat:lat, lng:lng}; fromLabel = fromEl.value; }
-    else { drop = {lat:lat, lng:lng}; toLabel = toEl.value; }
+    if(target === "from"){ pickup = {lat: lat, lng: lng}; fromLabel = fromEl.value; }
+    else { drop = {lat: lat, lng: lng}; toLabel = toEl.value; }
     setStatus(target, "ok", "تم تحديد المكان على الخريطة ✓");
     textInput.closest(".field").classList.remove("bad");
     recompute();
