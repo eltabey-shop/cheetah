@@ -414,7 +414,11 @@
       <h3 id="mapTitle">حدد المكان على الخريطة</h3>
       <button class="modal-x" type="button" id="mapClose" aria-label="إغلاق">✕</button>
     </div>
-    <p class="modal-hint">حرّك الخريطة لحد ما الدبوس يبقى على المكان، وبعدين اضغط «تأكيد المكان».</p>
+    <p class="modal-hint">ابحث عن المكان أو حرّك الخريطة لحد ما الدبوس يبقى عليه، وبعدين اضغط «تأكيد المكان».</p>
+    <div class="map-search">
+      <input id="mapSearch" type="search" placeholder="ابحث باسم مكان أو شارع في المنصورة" autocomplete="off" enterkeyhint="search">
+      <ul class="map-results" id="mapResults" hidden></ul>
+    </div>
     <div class="map-pick">
       <div id="pickMap"></div>
       <div class="pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#FFC220" stroke="#0B1017" stroke-width="1.2"><path d="M12 22s7-6.1 7-11.5A7 7 0 1 0 5 10.5C5 15.9 12 22 12 22Z"/><circle cx="12" cy="10" r="2.6" fill="#0B1017" stroke="none"/></svg></div>
@@ -465,6 +469,35 @@
     var b = form.querySelector('[data-geo="'+key+'"]');
     if(b) b.classList.toggle("done", state === "ok");
   }
+  var lastPairKey = "", roadKm = null, distSeq = 0;
+  function renderDist(km, mode){
+    var price = Math.round(km * PRICING.perKm);
+    estKm.textContent = fmt(km) + " كم";
+    estPrice.textContent = price + " " + PRICING.currency;
+    hKm.value = fmt(km); hPrice.value = String(price);
+    estMsg.className = "est-note";
+    if(km < 0.05){ estMsg.textContent = "المكانين تقريبًا في نفس النقطة، فالمسافة صفر."; return; }
+    estMsg.textContent = mode === "pending"
+      ? "بنجيب مسافة الطريق بالسواقة..."
+      : (mode === "road"
+        ? "المسافة دي مسافة الطريق التقديرية بالسواقة، والسعر تقديري بيتأكد على واتساب."
+        : "خدمة مسافة الطريق مش متاحة دلوقتي، فالمسافة دي خط مستقيم تقريبية والسعر تقديري.");
+  }
+  function roadDistance(a, b, cb){
+    var seq = ++distSeq;
+    var url = "https://router.project-osrm.org/route/v1/driving/" + a.lng + "," + a.lat + ";" + b.lng + "," + b.lat + "?overview=false";
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 5000);
+    fetch(url, ctrl ? {signal: ctrl.signal} : {})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        clearTimeout(timer);
+        if(seq !== distSeq) return;
+        var m = d && d.routes && d.routes[0] && d.routes[0].distance;
+        cb(m ? m / 1000 : null);
+      })
+      .catch(function(){ clearTimeout(timer); if(seq === distSeq) cb(null); });
+  }
   function recompute(){
     var miss = [];
     if(!pickup) miss.push("مكان الاستلام");
@@ -474,16 +507,27 @@
       estMsg.className = "est-note warn";
       estMsg.textContent = "المسافة لسه مش محسوبة: محتاجين " + miss.join(" و ") + " على الخريطة. اضغط «اختار من الخريطة» جنب الخانة.";
       hKm.value = ""; hPrice.value = "";
+      lastPairKey = ""; roadKm = null;
       return;
     }
-    var km = haversine(pickup, drop), price = Math.round(km * PRICING.perKm);
-    estKm.textContent = fmt(km) + " كم";
-    estPrice.textContent = price + " " + PRICING.currency;
-    hKm.value = fmt(km); hPrice.value = String(price);
-    estMsg.className = "est-note";
-    estMsg.textContent = km < 0.05
-      ? "المكانين تقريبًا في نفس النقطة، فالمسافة صفر."
-      : "السعر ده تقديري بيتحسب بسعر الكيلو الحالي، والسعر النهائي بيتأكد على واتساب.";
+    var key = pickup.lat + "," + pickup.lng + "|" + drop.lat + "," + drop.lng;
+    var straight = haversine(pickup, drop);
+    if(key === lastPairKey && roadKm !== null){
+      renderDist(roadKm, "road");
+      return;
+    }
+    if(key !== lastPairKey){
+      lastPairKey = key; roadKm = null;
+      renderDist(straight, "pending");
+      roadDistance(pickup, drop, function(km){
+        if(key !== lastPairKey) return;
+        if(km === null){ renderDist(straight, "straight"); return; }
+        roadKm = km;
+        renderDist(km, "road");
+      });
+      return;
+    }
+    renderDist(straight, "pending");
   }
   function showEst(){ if(pickup && drop){ setTimeout(function(){ est.scrollIntoView({behavior:"smooth", block:"center"}); }, 260); } }
   window.CHEETAH = {
@@ -509,6 +553,7 @@
   function openPicker(target){
     pick.target = target;
     modal.hidden = false;
+    searchEl.value = ""; resultsEl.hidden = true; resultsEl.innerHTML = "";
     return ensureLeaflet(function(){ initPicker(target); });
   }
   function initPicker(target){
@@ -553,6 +598,54 @@
         mapAddr.textContent = "مش قادرين نجيب العنوان دلوقتي، بس الإحداثيات هتتسجل عادي.";
       });
   }
+  var searchEl = document.getElementById("mapSearch");
+  var resultsEl = document.getElementById("mapResults");
+  var searchTimer = null, searchSeq = 0;
+  var MANSOURA_BOX = "31.28,30.98,31.50,31.12";
+  function doSearch(){
+    var q = (searchEl.value || "").trim();
+    if(q.length < 3){ resultsEl.hidden = true; resultsEl.innerHTML = ""; return; }
+    var seq = ++searchSeq;
+    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ar&limit=6&bounded=1"
+      + "&viewbox=" + MANSOURA_BOX + "&q=" + encodeURIComponent(q);
+    fetch(url, {headers: {"Accept": "application/json"}})
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        if(seq !== searchSeq) return;
+        resultsEl.innerHTML = "";
+        if(!rows || !rows.length){
+          var li0 = document.createElement("li");
+          li0.className = "no-res";
+          li0.textContent = "مفيش نتايج بالاسم ده. جرّب اسم تاني أو حرّك الخريطة.";
+          resultsEl.appendChild(li0); resultsEl.hidden = false; return;
+        }
+        rows.forEach(function(r){
+          var li = document.createElement("li");
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "res-btn";
+          b.innerHTML = '<span class="rn"></span><span class="ra"></span>';
+          b.querySelector(".rn").textContent = r.name || (r.display_name || "").split(",")[0];
+          b.querySelector(".ra").textContent = r.display_name || "";
+          b.addEventListener("click", function(){
+            if(pick.map) pick.map.setView([+r.lat, +r.lon], 17);
+            resultsEl.hidden = true;
+            searchEl.blur();
+          });
+          li.appendChild(b); resultsEl.appendChild(li);
+        });
+        resultsEl.hidden = false;
+      })
+      .catch(function(){
+        if(seq !== searchSeq) return;
+        resultsEl.innerHTML = "";
+        var li = document.createElement("li");
+        li.className = "no-res";
+        li.textContent = "البحث مش متاح دلوقتي، حرّك الخريطة يدويًا.";
+        resultsEl.appendChild(li); resultsEl.hidden = false;
+      });
+  }
+  searchEl.addEventListener("input", function(){ clearTimeout(searchTimer); searchTimer = setTimeout(doSearch, 700); });
+  searchEl.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); clearTimeout(searchTimer); doSearch(); } });
   document.getElementById("mapClose").addEventListener("click", closePicker);
   document.getElementById("mapCancel").addEventListener("click", closePicker);
   modal.addEventListener("click", function(e){ if(e.target === modal) closePicker(); });

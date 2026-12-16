@@ -289,3 +289,16 @@ footer{border-top:1px solid var(--line);padding:36px 0 96px;background:#080C12}
   .dock .btn{font-size:14px;padding:12px 6px}
   .modal-acts .btn{font-size:14.5px;padding:12px 8px}
 }
+
+/* map search */
+.map-search{margin:0 0 12px}
+.map-search input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #2A3949;background:#0B1017;color:#fff;
+  font:inherit;font-size:15px}
+.map-search input:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,194,32,.18)}
+.map-results{list-style:none;margin:8px 0 0;padding:0;max-height:34vh;overflow:auto;display:grid;gap:6px}
+.map-results .no-res{color:var(--muted);font-size:13.5px;padding:10px 4px}
+.res-btn{width:100%;text-align:start;font:inherit;color:#EAF0F7;background:#131C27;border:1px solid var(--line);
+  border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.res-btn:hover{border-color:rgba(255,194,32,.5)}
+.res-btn .rn{font-weight:800;font-size:14.5px}
+.res-btn .ra{font-size:12px;color:var(--muted);line-height:1.45}
