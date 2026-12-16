@@ -267,8 +267,8 @@ footer{border-top:1px solid var(--line);padding:36px 0 96px;background:#080C12}
 .modal-hint{font-size:13px;color:var(--muted);margin:8px 0 12px}
 .map-pick{position:relative;height:44vh;min-height:240px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:#0B1017}
 #pickMap{width:100%;height:100%}
-.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);width:34px;height:34px;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
-.pin svg{width:100%;height:100%;display:block}
+.map-pick .pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);width:34px;height:34px;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.map-pick .pin svg{width:100%;height:100%;display:block}
 .map-addr{font-size:13.5px;color:#CFE0F5;margin:10px 0 14px;min-height:2.6em;line-height:1.6}
 .modal-acts{display:flex;gap:10px}
 .modal-acts .btn{flex:1}
